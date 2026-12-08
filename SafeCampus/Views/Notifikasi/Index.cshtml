@@ -1,0 +1,298 @@
+﻿
+@using SafeCampus.Models
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Notifikasi";
+
+    var daftarNotifikasi = ViewBag.NotifikasiList as IEnumerable<Notifikasi>
+        ?? Enumerable.Empty<Notifikasi>();
+
+    var belumDibaca = daftarNotifikasi.Count(n => !n.SudahDibaca);
+}
+
+<style>
+    /* HALAMAN NOTIFIKASI */
+    .notification-page {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    /* HEADER */
+    .notification-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        gap: 20px;
+    }
+
+    .notification-label {
+        color: #b87336;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .notification-page-header h2 {
+        color: #49392f;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 12px 0 7px;
+    }
+
+    .notification-page-header p {
+        color: #8b7b6f;
+        font-size: 13px;
+    }
+
+    /* TOTAL NOTIFIKASI */
+    .notification-total {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+        border: 1px solid #eadfd2;
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+
+    .notification-total i {
+        color: #d88b3d;
+        font-size: 23px;
+    }
+
+    .notification-total strong,
+    .notification-total small {
+        display: block;
+    }
+
+    .notification-total strong {
+        color: #49392f;
+        font-size: 20px;
+    }
+
+    .notification-total small {
+        color: #918276;
+        font-size: 10px;
+    }
+
+    /* CARD */
+    .notification-page-card {
+        background: white;
+        border: 1px solid #eadfd2;
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .notification-page-title {
+        padding: 20px;
+        border-bottom: 1px solid #f0e9e0;
+    }
+
+    .notification-page-title h5 {
+        color: #49392f;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .notification-page-title small {
+        color: #96877b;
+        font-size: 11px;
+    }
+
+    /* ITEM NOTIFIKASI */
+    .notification-page-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 20px;
+        text-decoration: none;
+        border-bottom: 1px solid #f0e9e0;
+        transition: .2s;
+    }
+
+    .notification-page-item:hover {
+        background: #fffaf4;
+    }
+
+    .notification-page-item.unread {
+        background: #fff9f0;
+    }
+
+    .notification-page-icon {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #fff0dc;
+        color: #c77b32;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+
+    .notification-page-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-page-content strong {
+        color: #49392f;
+        font-size: 13px;
+    }
+
+    .notification-page-content p {
+        color: #786b60;
+        font-size: 12px;
+        margin: 6px 0;
+    }
+
+    .notification-page-content small {
+        color: #a09286;
+        font-size: 10px;
+    }
+
+    /* LABEL BARU */
+    .notification-status {
+        color: #a96021;
+        background: #fff0dc;
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: 10px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    /* KOSONG */
+    .notification-page-empty {
+        padding: 65px 20px;
+        text-align: center;
+    }
+
+    .notification-page-empty i {
+        font-size: 40px;
+        color: #d5b995;
+    }
+
+    .notification-page-empty h5 {
+        color: #49392f;
+        margin-top: 15px;
+        font-size: 15px;
+    }
+
+    .notification-page-empty p {
+        color: #95877c;
+        font-size: 12px;
+    }
+
+    /* RESPONSIVE */
+    @@media (max-width: 600px) {
+        .notification-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .notification-page-header h2 {
+            font-size: 25px;
+        }
+
+        .notification-page-item {
+            padding: 15px;
+            gap: 10px;
+        }
+    }
+</style>
+
+<div class="notification-page">
+
+    <!-- HEADER -->
+    <div class="notification-page-header">
+
+        <div>
+            <span class="notification-label">
+                <i class="bi bi-bell"></i> RUANG PELAPOR
+            </span>
+
+            <h2>Notifikasi</h2>
+
+            <p>
+                Pantau setiap pembaruan mengenai pengaduanmu di sini.
+            </p>
+        </div>
+
+        <div class="notification-total">
+            <i class="bi bi-bell"></i>
+
+            <div>
+                <strong>@belumDibaca</strong>
+                <small>Belum dibaca</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DAFTAR NOTIFIKASI -->
+    <div class="notification-page-card">
+
+        <div class="notification-page-title">
+            <h5>Semua Notifikasi</h5>
+            <small>Informasi perkembangan pengaduan</small>
+        </div>
+
+        @if (!daftarNotifikasi.Any())
+        {
+            <div class="notification-page-empty">
+
+                <i class="bi bi-bell-slash"></i>
+
+                <h5>Belum ada notifikasi</h5>
+
+                <p>
+                    Setiap pembaruan status pengaduan
+                    akan muncul di sini.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            @foreach (var item in daftarNotifikasi)
+            {
+                <a href="/Pengaduan/Detail/@item.IdPengaduan"
+                   class="notification-page-item @(item.SudahDibaca ? "" : "unread")">
+
+                    <div class="notification-page-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+
+                    <div class="notification-page-content">
+
+                        <strong>Status pengaduan diperbarui</strong>
+
+                        <p>@item.Pesan</p>
+
+                        <small>
+                            <i class="bi bi-clock"></i>
+                            @item.TanggalNotifikasi.ToString("dd MMMM yyyy, HH:mm")
+                        </small>
+
+                    </div>
+
+                    @if (!item.SudahDibaca)
+                    {
+                        <span class="notification-status">
+                            Baru
+                        </span>
+                    }
+
+                </a>
+            }
+        }
+
+    </div>
+
+</div>
