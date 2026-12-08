@@ -40,59 +40,19 @@ public class PengaduanController : Controller
     private bool IsAdmin => User.IsInRole("admin");
 
     // ============================================================
-    //  INDEX — Daftar semua pengaduan (admin) / redirect (mahasiswa)
+    //  INDEX — Arahkan ke Dashboard Admin baru / Riwayat Mahasiswa
     // ============================================================
 
     [HttpGet]
-    public async Task<IActionResult> Index(StatusLaporan? status, int halaman = 1)
+    public IActionResult Index(StatusLaporan? status, int halaman = 1)
     {
         if (!IsAdmin)
             return RedirectToAction(nameof(Riwayat));
 
-        var query = _db.Pengaduan
-            .AsNoTracking()
-            .Include(p => p.Kategori)
-            .Include(p => p.Pelapor)
-            .AsQueryable();
+        if (status.HasValue || halaman > 1)
+            return RedirectToAction("Pengaduan", "Admin", new { status, halaman });
 
-        if (status.HasValue)
-            query = query.Where(p => p.Status == status.Value);
-
-        var total        = await query.CountAsync();
-        var totalHalaman = Math.Max(1, (int)Math.Ceiling(total / (double)UkuranHalaman));
-        halaman          = Math.Clamp(halaman, 1, totalHalaman);
-
-        var items = await query
-            .OrderByDescending(p => p.TanggalPengaduan)
-            .Skip((halaman - 1) * UkuranHalaman)
-            .Take(UkuranHalaman)
-            .Select(p => new AdminDashboardItem
-            {
-                IdPengaduan      = p.IdPengaduan,
-                NamaPelapor      = p.Pelapor != null ? p.Pelapor.Nama : "-",
-                NamaKategori     = p.Kategori != null ? p.Kategori.NamaKategori : "-",
-                LokasiKejadian   = p.LokasiKejadian,
-                TanggalPengaduan = p.TanggalPengaduan,
-                Status           = p.Status
-            })
-            .ToListAsync();
-
-        // Statistik
-        var semuaPengaduan = _db.Pengaduan.AsNoTracking();
-        var vm = new AdminDashboardViewModel
-        {
-            Items        = items,
-            FilterStatus = status,
-            Halaman      = halaman,
-            TotalHalaman = totalHalaman,
-            TotalData    = total,
-            JumlahTotal    = await semuaPengaduan.CountAsync(),
-            JumlahMenunggu = await semuaPengaduan.CountAsync(p => p.Status == StatusLaporan.MenungguValidasi),
-            JumlahDiproses = await semuaPengaduan.CountAsync(p => p.Status == StatusLaporan.Diproses),
-            JumlahSelesai  = await semuaPengaduan.CountAsync(p => p.Status == StatusLaporan.Selesai),
-        };
-
-        return View(vm);
+        return RedirectToAction("Index", "Admin");
     }
 
     // ============================================================
@@ -104,9 +64,9 @@ public class PengaduanController : Controller
     {
         var idUser = AmbilIdUser();
 
-        // Admin dialihkan ke Index
+        // Admin dialihkan ke Daftar Pengaduan Admin
         if (IsAdmin)
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Pengaduan", "Admin");
 
         var query = _db.Pengaduan
             .AsNoTracking()
@@ -135,6 +95,13 @@ public class PengaduanController : Controller
             })
             .ToListAsync();
 
+        ViewBag.Notifikasi = await _db.Notifikasi
+            .AsNoTracking()
+            .Where(n => n.IdUser == idUser && !n.SudahDibaca)
+            .OrderByDescending(n => n.TanggalNotifikasi)
+            .Take(5)
+            .ToListAsync();
+
         return View(new RiwayatPengaduanViewModel
         {
             Items        = items,
@@ -153,7 +120,7 @@ public class PengaduanController : Controller
     public async Task<IActionResult> Buat()
     {
         if (IsAdmin)
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Admin");
 
         var vm = new BuatPengaduanViewModel();
         await IsiDataTampilan(vm, AmbilIdUser());
@@ -164,7 +131,7 @@ public class PengaduanController : Controller
     public async Task<IActionResult> Buat(BuatPengaduanViewModel vm)
     {
         if (IsAdmin)
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Admin");
 
         var idUser = AmbilIdUser();
         var files  = vm.Bukti?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
@@ -245,6 +212,18 @@ public class PengaduanController : Controller
         // NotFound (bukan Forbid) agar orang lain tidak tahu laporan itu ada
         if (pengaduan is null || !pengaduan.BisaDilihatOleh(idUser, IsAdmin))
             return NotFound();
+
+        // Tandai notifikasi terkait laporan ini untuk user ini sebagai sudah dibaca
+        var notifBelumDibaca = await _db.Notifikasi
+            .Where(n => n.IdPengaduan == id && n.IdUser == idUser && !n.SudahDibaca)
+            .ToListAsync();
+
+        if (notifBelumDibaca.Any())
+        {
+            foreach (var n in notifBelumDibaca)
+                n.SudahDibaca = true;
+            await _db.SaveChangesAsync();
+        }
 
         return View(pengaduan);
     }
@@ -335,7 +314,11 @@ public class PengaduanController : Controller
         _db.Tanggapan.Add(tanggapan);
 
         // Notifikasi ke pihak lain
-        int penerimaNot = IsAdmin ? pengaduan.IdPelapor : 1; // 1 = id admin seed
+        int adminUserId = await _db.Users
+            .Where(u => u.Role == "admin")
+            .Select(u => u.IdUser)
+            .FirstOrDefaultAsync();
+        int penerimaNot = IsAdmin ? pengaduan.IdPelapor : (adminUserId > 0 ? adminUserId : 1);
         _db.Notifikasi.Add(new Notifikasi
         {
             IdUser      = penerimaNot,

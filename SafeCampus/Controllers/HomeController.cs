@@ -17,7 +17,7 @@ public class HomeController : Controller
 
         // Kalau sudah login, arahkan sesuai role
         return User.IsInRole("admin")
-            ? RedirectToAction("Index",   "Pengaduan")
+            ? RedirectToAction("Index",   "Admin")
             : RedirectToAction("Riwayat", "Pengaduan");
     }
 

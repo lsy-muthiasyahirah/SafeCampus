@@ -1,0 +1,109 @@
+@model SafeCampus.Models.AdminDashboardViewModel
+@using SafeCampus.Models
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Daftar Pengaduan";
+    ViewData["Subtitle"] = $"Menampilkan {Model.TotalData} laporan pengaduan mahasiswa.";
+}
+
+@if (TempData["Sukses"] is string sukses)
+{
+    <div class="sc-alert-sukses">@sukses</div>
+}
+
+<div class="report-section">
+
+    <div class="section-heading flex-wrap gap-3">
+        <div>
+            <h5>Semua Pengaduan</h5>
+            <p>Filter berdasarkan status atau buka detail untuk menindaklanjuti laporan.</p>
+        </div>
+
+        <form method="get" asp-action="Pengaduan" class="d-flex align-items-center gap-2">
+            <select name="status" class="form-select form-select-sm" style="min-width: 210px;" onchange="this.form.submit()">
+                <option value="">Semua Status</option>
+                @foreach (var s in Enum.GetValues<StatusLaporan>())
+                {
+                    if (Model.FilterStatus == s)
+                    {
+                        <option value="@s" selected>@s.Label()</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@s.Label()</option>
+                    }
+                }
+            </select>
+            @if (Model.FilterStatus.HasValue)
+            {
+                <a asp-action="Pengaduan" class="btn-view" style="background:#EDE3DC;">Reset</a>
+            }
+        </form>
+    </div>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            Tidak ada pengaduan dengan filter ini.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID Laporan</th>
+                        <th>Pelapor</th>
+                        <th>Kategori</th>
+                        <th>Lokasi</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>SC-@item.IdPengaduan.ToString("D3")</strong></td>
+                            <td>@item.NamaPelapor</td>
+                            <td>@item.NamaKategori</td>
+                            <td>@item.LokasiKejadian</td>
+                            <td>@item.TanggalPengaduan.ToString("dd MMM yyyy, HH:mm")</td>
+                            <td>
+                                <span class="@item.Status.AdminCssClass()">
+                                    @item.Status.Label()
+                                </span>
+                            </td>
+                            <td>
+                                <a asp-controller="Pengaduan" asp-action="Detail" asp-route-id="@item.IdPengaduan"
+                                   class="btn-detail">
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalHalaman > 1)
+        {
+            <nav aria-label="Halaman pengaduan" class="mt-4">
+                <ul class="pagination justify-content-center mb-0">
+                    @for (var i = 1; i <= Model.TotalHalaman; i++)
+                    {
+                        <li class="page-item @(i == Model.Halaman ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="Pengaduan"
+                               asp-route-halaman="@i"
+                               asp-route-status="@Model.FilterStatus">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+
+</div>

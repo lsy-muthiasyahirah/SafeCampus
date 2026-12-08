@@ -1,0 +1,102 @@
+@model SafeCampus.Models.AdminKategoriViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Kategori Pengaduan";
+    ViewData["Subtitle"] = "Kelola kategori jenis laporan pengaduan kampus.";
+}
+
+@if (TempData["Sukses"] is string sukses)
+{
+    <div class="sc-alert-sukses">@sukses</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="sc-alert-error">@error</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="report-section">
+            <div class="section-heading">
+                <div>
+                    <h5>Daftar Kategori</h5>
+                    <p>@Model.DaftarKategori.Count kategori terdaftar di sistem.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table report-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nama Kategori</th>
+                            <th>Deskripsi</th>
+                            <th>Total Laporan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var k in Model.DaftarKategori)
+                        {
+                            <tr>
+                                <td><strong>@k.NamaKategori</strong></td>
+                                <td>@(string.IsNullOrWhiteSpace(k.Deskripsi) ? "-" : k.Deskripsi)</td>
+                                <td>
+                                    <span class="status valid">@k.JumlahPengaduan laporan</span>
+                                </td>
+                                <td>
+                                    @if (k.JumlahPengaduan == 0)
+                                    {
+                                        <form asp-action="HapusKategori" method="post" class="d-inline"
+                                              onsubmit="return confirm('Hapus kategori @k.NamaKategori?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@k.IdKategori" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:12px;">Digunakan</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="report-section">
+            <div class="section-heading mb-3">
+                <div>
+                    <h5>Tambah Kategori</h5>
+                    <p>Tambahkan jenis pengaduan baru.</p>
+                </div>
+            </div>
+
+            <form asp-action="TambahKategori" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="NamaKategoriBaru" class="form-label fw-semibold" style="font-size:13px;"></label>
+                    <input asp-for="NamaKategoriBaru" class="form-control" placeholder="Contoh: Fasilitas Kampus" />
+                    <span asp-validation-for="NamaKategoriBaru" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DeskripsiBaru" class="form-label fw-semibold" style="font-size:13px;"></label>
+                    <textarea asp-for="DeskripsiBaru" class="form-control" rows="3"
+                              placeholder="Penjelasan singkat kategori..."></textarea>
+                    <span asp-validation-for="DeskripsiBaru" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <button type="submit" class="btn-sc w-100 text-center">Simpan Kategori</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

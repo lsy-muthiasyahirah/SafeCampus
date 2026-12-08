@@ -108,7 +108,12 @@
                             @if (User.IsInRole("admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link nav-link-sc" asp-controller="Pengaduan" asp-action="Index">
+                                    <a class="nav-link nav-link-sc" asp-controller="Admin" asp-action="Index">
+                                        ▦ Dashboard Admin
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-sc" asp-controller="Admin" asp-action="Pengaduan">
                                         📋 Semua Pengaduan
                                     </a>
                                 </li>

@@ -1,4 +1,4 @@
-﻿@model SafeCampus.Models.PagedResult<SafeCampus.Models.RiwayatItem>
+﻿@model SafeCampus.Models.RiwayatPengaduanViewModel
 @using SafeCampus.Models
 @{
     ViewData["Title"] = "Riwayat Pengaduan";
@@ -16,6 +16,24 @@
     @if (TempData["Sukses"] is string sukses)
     {
         <div class="sc-alert-sukses">@sukses</div>
+    }
+
+    @if (ViewBag.Notifikasi is List<Notifikasi> daftarNotif && daftarNotif.Any())
+    {
+        <div class="sc-card" style="background:#FFF8E6; border-color:#F28C28;">
+            <div class="sc-section-title mb-2">🔔 Pemberitahuan Terbaru</div>
+            <ul class="mb-0 ps-3" style="font-size:.9rem;">
+                @foreach (var n in daftarNotif)
+                {
+                    <li class="mb-1">
+                        <a asp-action="Detail" asp-route-id="@n.IdPengaduan" class="link-custom">
+                            @n.Pesan
+                        </a>
+                        <small class="text-muted">(@n.TanggalNotifikasi.ToString("dd MMM yyyy, HH:mm"))</small>
+                    </li>
+                }
+            </ul>
+        </div>
     }
 
     <form method="get" class="d-flex align-items-center gap-2 mb-3">
@@ -71,8 +89,4 @@
             </nav>
         }
     }
-</div>@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+</div>

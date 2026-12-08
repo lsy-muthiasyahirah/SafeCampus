@@ -27,4 +27,16 @@ public static class StatusLaporanExtensions
     // Dipakai di view untuk memilih warna badge (lihat safecampus.css)
     public static string CssClass(this StatusLaporan s)
         => "sc-badge sc-badge-" + s.ToString().ToLower();
+
+    // Dipakai di view Admin (lihat admin.css)
+    public static string AdminCssClass(this StatusLaporan s) => s switch
+    {
+        StatusLaporan.MenungguValidasi => "status waiting",
+        StatusLaporan.ButuhInformasi   => "status info",
+        StatusLaporan.Valid            => "status valid",
+        StatusLaporan.Diproses         => "status process",
+        StatusLaporan.Selesai          => "status completed",
+        StatusLaporan.Ditolak          => "status rejected",
+        _                              => "status waiting"
+    };
 }

@@ -99,6 +99,18 @@ body {
     padding-top: 30px;
 }
 
+.logout-form {
+    margin: 0;
+}
+
+.logout-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
 .logout:hover {
     background: var(--secondary);
     color: white;
@@ -334,6 +346,16 @@ body {
     color: #A45B0A;
 }
 
+.info {
+    background: #FFE5D0;
+    color: #9D3B0E;
+}
+
+.valid {
+    background: #D1ECF1;
+    color: #0C5460;
+}
+
 .process {
     background: #FCE5DF;
     color: #B84F36;
@@ -342,6 +364,11 @@ body {
 .completed {
     background: #E5EFE5;
     color: #397344;
+}
+
+.rejected {
+    background: #F8D7DA;
+    color: #721C24;
 }
 
 /* RESPONSIVE */

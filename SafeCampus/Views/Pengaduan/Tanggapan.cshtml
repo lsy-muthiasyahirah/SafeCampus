@@ -1,6 +1,12 @@
 @model SafeCampus.Models.KirimTanggapanViewModel
 @{
+    bool isAdmin = User.IsInRole("admin");
+    Layout = isAdmin ? "_AdminLayout" : "_Layout";
     ViewData["Title"] = "Tanggapan Pengaduan";
+    if (isAdmin)
+    {
+        ViewData["Subtitle"] = $"Kirim tanggapan untuk Laporan SC-{Model.IdPengaduan:D3}";
+    }
 }
 
 <div class="container" style="max-width: 700px;">

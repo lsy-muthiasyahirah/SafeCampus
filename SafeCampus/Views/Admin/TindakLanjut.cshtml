@@ -1,0 +1,104 @@
+@model SafeCampus.Models.AdminDashboardViewModel
+@using SafeCampus.Models
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Tindak Lanjut";
+    ViewData["Subtitle"] = "Laporan aktif yang memerlukan validasi atau penanganan lebih lanjut.";
+}
+
+<div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="stat-card">
+        <div class="stat-icon peach">◷</div>
+        <p>Menunggu Validasi</p>
+        <h2>@Model.JumlahMenunggu</h2>
+        <small>Perlu pemeriksaan awal</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon terracotta">↻</div>
+        <p>Aktif Ditangani</p>
+        <h2>@Model.JumlahDiproses</h2>
+        <small>Valid / Butuh Info / Diproses</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon brown">✓</div>
+        <p>Sudah Selesai</p>
+        <h2>@Model.JumlahSelesai</h2>
+        <small>Laporan tuntas</small>
+    </div>
+</div>
+
+<div class="report-section">
+    <div class="section-heading flex-wrap gap-2">
+        <div>
+            <h5>Antrean Tindak Lanjut (@Model.TotalData)</h5>
+            <p>Pilih Detail untuk mengubah status dan mencatat riwayat penanganan.</p>
+        </div>
+
+        <form method="get" asp-action="TindakLanjut" class="d-flex align-items-center gap-2">
+            <select name="status" class="form-select form-select-sm" style="min-width: 210px;" onchange="this.form.submit()">
+                <option value="">Semua Status Aktif</option>
+                @foreach (var s in new[] { StatusLaporan.MenungguValidasi, StatusLaporan.Valid, StatusLaporan.ButuhInformasi, StatusLaporan.Diproses })
+                {
+                    if (Model.FilterStatus == s)
+                    {
+                        <option value="@s" selected>@s.Label()</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@s.Label()</option>
+                    }
+                }
+            </select>
+        </form>
+    </div>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            Semua laporan aktif sudah selesai ditindaklanjuti!
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID Laporan</th>
+                        <th>Pelapor</th>
+                        <th>Kategori</th>
+                        <th>Lokasi</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>SC-@item.IdPengaduan.ToString("D3")</strong></td>
+                            <td>@item.NamaPelapor</td>
+                            <td>@item.NamaKategori</td>
+                            <td>@item.LokasiKejadian</td>
+                            <td>@item.TanggalPengaduan.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="@item.Status.AdminCssClass()">
+                                    @item.Status.Label()
+                                </span>
+                            </td>
+                            <td>
+                                <a asp-controller="Pengaduan" asp-action="Detail" asp-route-id="@item.IdPengaduan"
+                                   class="btn-detail">
+                                    Proses
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

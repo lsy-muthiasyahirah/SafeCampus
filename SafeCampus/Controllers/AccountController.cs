@@ -65,7 +65,7 @@ public class AccountController : Controller
             new AuthenticationProperties { IsPersistent = false }
         );
 
-        return RedirectSesuaiRole();
+        return RedirectSesuaiRole(user.Role);
     }
 
     // ============================================================
@@ -148,10 +148,14 @@ public class AccountController : Controller
     //  Helpers
     // ============================================================
 
-    private IActionResult RedirectSesuaiRole()
+    private IActionResult RedirectSesuaiRole(string? role = null)
     {
-        return User.IsInRole("admin")
-            ? RedirectToAction("Index",   "Pengaduan")
+        bool isAdmin = role is not null
+            ? role == "admin"
+            : User.IsInRole("admin");
+
+        return isAdmin
+            ? RedirectToAction("Index",   "Admin")
             : RedirectToAction("Riwayat", "Pengaduan");
     }
 

@@ -82,17 +82,17 @@ namespace SafeCampus.Migrations
                         new
                         {
                             Id = 2,
-                            NamaJurusan = "Sistem Informasi"
+                            NamaJurusan = "Sains Data"
                         },
                         new
                         {
                             Id = 3,
-                            NamaJurusan = "Teknik Elektro"
+                            NamaJurusan = "Manajemen Bisnis"
                         },
                         new
                         {
                             Id = 4,
-                            NamaJurusan = "Manajemen"
+                            NamaJurusan = "Manajemen Logistik"
                         },
                         new
                         {
@@ -102,12 +102,32 @@ namespace SafeCampus.Migrations
                         new
                         {
                             Id = 6,
-                            NamaJurusan = "Ilmu Hukum"
+                            NamaJurusan = "Logistik Bisnis"
                         },
                         new
                         {
                             Id = 7,
-                            NamaJurusan = "Psikologi"
+                            NamaJurusan = "Manajemen Rekayasa"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            NamaJurusan = "Administrasi Logistik"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            NamaJurusan = "Bisnis Digital"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            NamaJurusan = "Manajemen Transportasi"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            NamaJurusan = "Manajemen"
                         });
                 });
 
@@ -156,18 +176,12 @@ namespace SafeCampus.Migrations
                         new
                         {
                             IdKategori = 4,
-                            Deskripsi = "Keluhan terkait kerusakan atau ketidaksesuaian fasilitas kampus.",
-                            NamaKategori = "Fasilitas Kampus"
-                        },
-                        new
-                        {
-                            IdKategori = 5,
                             Deskripsi = "Kecurangan, plagiarisme, atau pelanggaran aturan akademik lainnya.",
                             NamaKategori = "Pelanggaran Akademik"
                         },
                         new
                         {
-                            IdKategori = 6,
+                            IdKategori = 5,
                             Deskripsi = "Pengaduan yang tidak termasuk kategori di atas.",
                             NamaKategori = "Lainnya"
                         });

@@ -109,13 +109,8 @@ public class RiwayatItem
     public int           JumlahBukti      { get; set; }
 }
 
-public class RiwayatPengaduanViewModel
+public class RiwayatPengaduanViewModel : PagedResult<RiwayatItem>
 {
-    public List<RiwayatItem> Items        { get; set; } = new();
-    public StatusLaporan?    FilterStatus { get; set; }
-    public int               Halaman      { get; set; } = 1;
-    public int               TotalHalaman { get; set; } = 1;
-    public int               TotalData    { get; set; }
 }
 
 // ===== ViewModel Dashboard Admin =====
@@ -127,6 +122,7 @@ public class AdminDashboardItem
     public string        LokasiKejadian   { get; set; } = string.Empty;
     public DateTime      TanggalPengaduan { get; set; }
     public StatusLaporan Status           { get; set; }
+    public int           JumlahTanggapan  { get; set; }
 }
 
 public class AdminDashboardViewModel
@@ -142,6 +138,28 @@ public class AdminDashboardViewModel
     public int JumlahDiproses   { get; set; }
     public int JumlahSelesai    { get; set; }
     public int JumlahTotal      { get; set; }
+}
+
+// ===== ViewModel Kategori Admin =====
+public class AdminKategoriItem
+{
+    public int     IdKategori      { get; set; }
+    public string  NamaKategori    { get; set; } = string.Empty;
+    public string? Deskripsi       { get; set; }
+    public int     JumlahPengaduan { get; set; }
+}
+
+public class AdminKategoriViewModel
+{
+    public List<AdminKategoriItem> DaftarKategori { get; set; } = new();
+
+    [Required(ErrorMessage = "Nama kategori wajib diisi")]
+    [MaxLength(100)]
+    [Display(Name = "Nama Kategori")]
+    public string NamaKategoriBaru { get; set; } = string.Empty;
+
+    [Display(Name = "Deskripsi")]
+    public string? DeskripsiBaru { get; set; }
 }
 
 // ===== ViewModel Tanggapan =====
