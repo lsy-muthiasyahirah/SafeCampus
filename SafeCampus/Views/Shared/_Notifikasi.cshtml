@@ -1,0 +1,360 @@
+﻿
+@using SafeCampus.Models
+@using System.Linq
+
+@{
+    var daftarNotifikasi = ViewBag.NotifikasiList as IEnumerable<Notifikasi>
+        ?? Enumerable.Empty<Notifikasi>();
+
+    var jumlahBelumDibaca = daftarNotifikasi.Count(n => !n.SudahDibaca);
+}
+
+<style>
+    /* WRAPPER */
+    .notification-wrapper {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    /* TOMBOL LONCENG */
+    .notification-btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #eee3d7;
+        border-radius: 50%;
+        background: #fff8ef;
+        color: #b96c29;
+        font-size: 19px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        transition: .2s;
+    }
+
+    .notification-btn:hover {
+        background: #ffedd8;
+    }
+
+    /* BADGE JUMLAH NOTIFIKASI */
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 20px;
+        background: #e65b43;
+        color: white;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+    }
+
+    /* DROPDOWN */
+    .notification-dropdown {
+        position: absolute;
+        top: 52px;
+        right: 0;
+        width: 370px;
+        max-width: calc(100vw - 24px);
+        background: white;
+        border: 1px solid #eadfd2;
+        border-radius: 13px;
+        box-shadow: 0 8px 30px rgba(65, 48, 31, .14);
+        z-index: 9999;
+        display: none;
+        overflow: hidden;
+    }
+
+    .notification-dropdown.show {
+        display: block;
+    }
+
+    /* HEADER */
+    .notification-header {
+        padding: 17px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f0e9e0;
+    }
+
+    .notification-header h6 {
+        margin: 0 0 4px;
+        color: #493a30;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .notification-header small {
+        color: #96877b;
+        font-size: 11px;
+    }
+
+    .notification-header a {
+        color: #c7772b;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* DAFTAR NOTIFIKASI */
+    .notification-list {
+        max-height: 370px;
+        overflow-y: auto;
+    }
+
+    .notification-item {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 15px 17px;
+        text-decoration: none;
+        border-bottom: 1px solid #f3eee8;
+        position: relative;
+        transition: .2s;
+    }
+
+    .notification-item:hover {
+        background: #fffaf4;
+    }
+
+    .notification-item.unread {
+        background: #fff9f0;
+    }
+
+    .notification-icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        background: #fff0dc;
+        color: #c77b32;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-title {
+        color: #4b3b30;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .notification-content p {
+        color: #786b60;
+        font-size: 11px;
+        line-height: 1.5;
+        margin: 0 0 7px;
+    }
+
+    .notification-content small {
+        color: #a3968b;
+        font-size: 10px;
+    }
+
+    .notification-dot {
+        width: 8px;
+        height: 8px;
+        background: #e88a32;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+    }
+
+    /* NOTIFIKASI KOSONG */
+    .notification-empty {
+        padding: 35px 15px;
+        text-align: center;
+    }
+
+    .notification-empty i {
+        font-size: 30px;
+        color: #d6b58f;
+    }
+
+    .notification-empty p {
+        margin: 10px 0 4px;
+        color: #59483b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .notification-empty small {
+        color: #a09286;
+        font-size: 11px;
+    }
+
+    /* FOOTER */
+    .notification-footer {
+        padding: 14px;
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        color: #c7772b;
+        font-size: 12px;
+        font-weight: 700;
+        border-top: 1px solid #f0e9e0;
+    }
+
+    .notification-footer:hover {
+        background: #fff8ef;
+        color: #a75c1e;
+    }
+
+    /* RESPONSIVE */
+    @@media (max-width: 480px) {
+        .notification-dropdown {
+            position: fixed;
+            top: 75px;
+            right: 12px;
+            width: calc(100vw - 24px);
+        }
+    }
+</style>
+
+<div class="notification-wrapper">
+
+    <button type="button"
+            class="notification-btn"
+            id="notificationBtn"
+            aria-label="Notifikasi">
+
+        <i class="bi bi-bell"></i>
+
+        @if (jumlahBelumDibaca > 0)
+        {
+            <span class="notification-badge">
+                @(jumlahBelumDibaca > 99
+                    ? "99+"
+                    : jumlahBelumDibaca.ToString())
+            </span>
+        }
+    </button>
+
+    <div class="notification-dropdown" id="notificationDropdown">
+
+        <div class="notification-header">
+            <div>
+                <h6>Notifikasi</h6>
+                <small>
+                    @jumlahBelumDibaca notifikasi belum dibaca
+                </small>
+            </div>
+
+            <a href="/Notifikasi/Index">Lihat semua</a>
+        </div>
+
+        <div class="notification-list">
+
+            @if (!daftarNotifikasi.Any())
+            {
+                <div class="notification-empty">
+                    <i class="bi bi-bell-slash"></i>
+
+                    <p>Belum ada notifikasi</p>
+
+                    <small>
+                        Pembaruan pengaduan akan muncul di sini.
+                    </small>
+                </div>
+            }
+            else
+            {
+                @foreach (var item in daftarNotifikasi)
+                {
+                    <a href="/Pengaduan/Detail/@item.IdPengaduan"
+                       class="notification-item @(item.SudahDibaca ? "" : "unread")">
+
+                        <div class="notification-icon">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+
+                        <div class="notification-content">
+
+                            <div class="notification-title">
+                                Status pengaduan diperbarui
+                            </div>
+
+                            <p>@item.Pesan</p>
+
+                            <small>
+                                <i class="bi bi-clock"></i>
+                                @item.TanggalNotifikasi.ToString("dd MMM yyyy, HH:mm")
+                            </small>
+
+                        </div>
+
+                        @if (!item.SudahDibaca)
+                        {
+                            <span class="notification-dot"></span>
+                        }
+
+                    </a>
+                }
+            }
+
+        </div>
+
+        <a href="/Notifikasi/Index" class="notification-footer">
+            Lihat seluruh notifikasi
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const notificationBtn =
+            document.getElementById('notificationBtn');
+
+        const notificationDropdown =
+            document.getElementById('notificationDropdown');
+
+        if (!notificationBtn || !notificationDropdown) {
+            return;
+        }
+
+        // Buka dan tutup dropdown
+        notificationBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
+
+            notificationDropdown.classList.toggle('show');
+        });
+
+        // Tutup jika klik di luar dropdown
+        document.addEventListener('click', function (event) {
+
+            if (
+                !notificationDropdown.contains(event.target) &&
+                !notificationBtn.contains(event.target)
+            ) {
+                notificationDropdown.classList.remove('show');
+            }
+
+        });
+
+        // Mencegah dropdown tertutup saat diklik
+        notificationDropdown.addEventListener('click', function (event) {
+            event.stopPropagation();
+        });
+
+    });
+</script>

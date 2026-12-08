@@ -58,5 +58,17 @@ public class ApplicationDbContext : DbContext
                 JurusanId = null
             }
         );
+
+
+        // =====================================
+        // RELASI PENGADUAN DAN NOTIFIKASI
+        // =====================================
+
+        modelBuilder.Entity<Pengaduan>()
+            .HasMany(p => p.DaftarNotifikasi)
+            .WithOne()
+            .HasForeignKey(n => n.IdPengaduan)
+            .HasPrincipalKey(p => p.IdPengaduan);
+
     }
 }

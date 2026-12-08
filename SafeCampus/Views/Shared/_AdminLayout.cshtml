@@ -96,12 +96,10 @@
             </div>
 
             <div class="sidebar-bottom">
-                <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="menu-link logout logout-btn">
-                        <span>↪</span> Keluar
-                    </button>
-                </form>
+                <button type="button" class="menu-link logout logout-btn"
+                        data-bs-toggle="modal" data-bs-target="#konfirmasiKeluar">
+                    <span>↪</span> Keluar
+                </button>
             </div>
 
         </aside>
@@ -132,6 +130,33 @@
 
         </main>
 
+    </div>
+
+    <div class="modal fade logout-confirm-modal" id="konfirmasiKeluar" tabindex="-1"
+         aria-labelledby="judulKonfirmasiKeluar" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content logout-modal">
+                <div class="modal-header logout-modal-header">
+                    <div class="logout-modal-heading">
+                        <div class="logout-modal-icon" aria-hidden="true">↪</div>
+                        <div>
+                            <span class="logout-modal-eyebrow">SAFECAMPUS ADMIN</span>
+                            <h5 class="modal-title" id="judulKonfirmasiKeluar">Yakin mau keluar?</h5>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body logout-modal-body">
+                    Sesi admin kamu akan diakhiri. Kamu bisa masuk lagi kapan saja.
+                </div>
+                <div class="modal-footer logout-modal-footer">
+                    <button type="button" class="btn btn-cancel-logout" data-bs-dismiss="modal">Tetap di sini</button>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-confirm-logout">Ya, keluar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

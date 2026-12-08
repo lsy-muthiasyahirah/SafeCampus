@@ -116,6 +116,122 @@ body {
     color: white;
 }
 
+/* Dialog konfirmasi keluar mengikuti warna SafeCampus */
+.modal-backdrop.show {
+    background-color: #3B2A20;
+    opacity: .68;
+}
+
+.logout-modal {
+    overflow: hidden;
+    border: 1px solid var(--border, #E9DCD1);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(59, 42, 32, .28);
+}
+
+.logout-modal-header {
+    align-items: flex-start;
+    padding: 26px 26px 16px;
+    border-bottom: 0;
+}
+
+.logout-modal-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logout-modal-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    place-items: center;
+    border: 1px solid #F5D2A8;
+    border-radius: 15px;
+    background: #FFF0DC;
+    color: #B65C17;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.logout-modal-eyebrow {
+    display: block;
+    margin-bottom: 3px;
+    color: #B87542;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.logout-modal .modal-title {
+    color: var(--primary, #5C3D2E);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.logout-modal-header .btn-close {
+    margin: 2px 0 0 12px;
+}
+
+.logout-modal-body {
+    padding: 0 26px 24px 88px;
+    color: #80685B;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.logout-modal-footer {
+    gap: 10px;
+    padding: 16px 26px 22px;
+    border-top: 1px solid #F1E7DE;
+    background: #FFFAF5;
+}
+
+.logout-modal-footer form {
+    margin: 0;
+}
+
+.logout-modal-footer .btn {
+    min-height: 42px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.btn-cancel-logout {
+    border: 1px solid #E5D6C9;
+    background: #fff;
+    color: var(--primary, #5C3D2E);
+}
+
+.btn-cancel-logout:hover {
+    border-color: #D8B99E;
+    background: #FFF0DC;
+    color: var(--primary, #5C3D2E);
+}
+
+.btn-confirm-logout {
+    border: 1px solid var(--accent, #F28C28);
+    background: var(--accent, #F28C28);
+    color: var(--primary, #5C3D2E);
+}
+
+.btn-confirm-logout:hover {
+    border-color: var(--primary, #5C3D2E);
+    background: var(--primary, #5C3D2E);
+    color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .logout-modal-header { padding: 22px 20px 14px; }
+    .logout-modal-body { padding: 0 20px 22px; }
+    .logout-modal-footer { padding: 14px 20px 20px; }
+}
+
 /* MAIN CONTENT */
 .main-content {
     flex: 1;

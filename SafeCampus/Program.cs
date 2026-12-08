@@ -13,8 +13,12 @@ builder.Services.AddControllersWithViews();
 
 // Database — MySQL via EF Core
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    options.UseMySql(
+        connectionString,
+        ServerVersion.AutoDetect(connectionString)
+    ));
 
 // Cookie Authentication (login / logout)
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

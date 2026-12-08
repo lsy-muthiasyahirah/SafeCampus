@@ -19,7 +19,20 @@
         <span class="@Model.Status.CssClass()">@Model.Status.Label()</span>
     </div>
 
-    @if (TempData["Sukses"] is string sukses)
+    @if (TempData["PengaduanBaruBerhasil"] is not null)
+    {
+        <section class="sc-submission-success" role="status" aria-live="polite">
+            <div class="sc-submission-success-icon" aria-hidden="true">✓</div>
+            <div class="sc-submission-success-copy">
+                <span class="sc-submission-success-label">LAPORAN TERKIRIM</span>
+                <h2>Pengaduan berhasil dilaporkan</h2>
+                <p>Laporanmu sudah tersimpan dan akan ditinjau oleh admin/Satgas. Kamu bisa memantau perkembangannya kapan saja.</p>
+                <div class="sc-submission-reference"><span>Nomor laporan</span><strong>SC-@Model.IdPengaduan.ToString("D3")</strong></div>
+            </div>
+            <a asp-action="Riwayat" class="sc-submission-history">Lihat riwayat <span aria-hidden="true">→</span></a>
+        </section>
+    }
+    else if (TempData["Sukses"] is string sukses)
     {
         <div class="sc-alert-sukses">@sukses</div>
     }
