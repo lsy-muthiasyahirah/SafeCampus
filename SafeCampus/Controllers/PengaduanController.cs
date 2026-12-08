@@ -177,7 +177,7 @@ public class PengaduanController : Controller
             _db.Pengaduan.Add(pengaduan);
             await _db.SaveChangesAsync();
 
-            TempData["Sukses"] = "Pengaduan berhasil dikirim. Tim Satgas akan memeriksanya.";
+            TempData["PengaduanBaruBerhasil"] = true;
             return RedirectToAction(nameof(Detail), new { id = pengaduan.IdPengaduan });
         }
         catch (Exception ex)

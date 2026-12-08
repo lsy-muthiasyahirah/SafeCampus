@@ -1,44 +1,59 @@
-﻿@model SafeCampus.Models.RiwayatPengaduanViewModel
+@model SafeCampus.Models.RiwayatPengaduanViewModel
 @using SafeCampus.Models
 @{
     ViewData["Title"] = "Riwayat Pengaduan";
 }
 
-<div class="container" style="max-width: 860px;">
-    <div class="sc-header d-flex justify-content-between align-items-end flex-wrap gap-2">
-        <div>
+<div class="riwayat-page">
+    <section class="riwayat-heading">
+        <div class="riwayat-heading-copy">
+            <span class="riwayat-eyebrow"><span aria-hidden="true">✦</span> RUANG PELAPOR</span>
             <h1>Riwayat Pengaduan</h1>
-            <p>@Model.TotalData pengaduan tercatat atas namamu.</p>
+            <p>Pantau perkembangan laporanmu dengan tenang. Setiap langkah penanganan akan tercatat di sini.</p>
         </div>
-        <a asp-action="Buat" class="btn btn-sc">+ Buat Pengaduan Baru</a>
-    </div>
+        <div class="riwayat-heading-side">
+            <div class="riwayat-count" aria-label="Jumlah laporan">
+                <span class="riwayat-count-icon" aria-hidden="true">▤</span>
+                <span><strong>@Model.TotalData</strong><small>@(Model.FilterStatus.HasValue ? "hasil ditemukan" : "laporan tercatat")</small></span>
+            </div>
+            @if (Model.TotalData > 0)
+            {
+                <a asp-action="Buat" class="btn btn-sc riwayat-new-button"><span aria-hidden="true">＋</span> Buat Pengaduan</a>
+            }
+        </div>
+    </section>
 
     @if (TempData["Sukses"] is string sukses)
     {
-        <div class="sc-alert-sukses">@sukses</div>
+        <div class="riwayat-success" role="status"><span aria-hidden="true">✓</span> @sukses</div>
     }
 
     @if (ViewBag.Notifikasi is List<Notifikasi> daftarNotif && daftarNotif.Any())
     {
-        <div class="sc-card" style="background:#FFF8E6; border-color:#F28C28;">
-            <div class="sc-section-title mb-2">🔔 Pemberitahuan Terbaru</div>
-            <ul class="mb-0 ps-3" style="font-size:.9rem;">
-                @foreach (var n in daftarNotif)
-                {
-                    <li class="mb-1">
-                        <a asp-action="Detail" asp-route-id="@n.IdPengaduan" class="link-custom">
-                            @n.Pesan
-                        </a>
-                        <small class="text-muted">(@n.TanggalNotifikasi.ToString("dd MMM yyyy, HH:mm"))</small>
-                    </li>
-                }
-            </ul>
-        </div>
+        <section class="riwayat-notice" aria-label="Pemberitahuan terbaru">
+            <div class="riwayat-notice-icon" aria-hidden="true">↻</div>
+            <div class="riwayat-notice-content">
+                <h2>Perkembangan laporanmu</h2>
+                <ul>
+                    @foreach (var n in daftarNotif)
+                    {
+                        <li>
+                            <a asp-action="Detail" asp-route-id="@n.IdPengaduan">@n.Pesan</a>
+                            <time>@n.TanggalNotifikasi.ToString("dd MMM yyyy, HH:mm")</time>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
     }
 
-    <form method="get" class="d-flex align-items-center gap-2 mb-3">
-        <label for="status" class="form-label mb-0">Status</label>
-        <select id="status" name="status" class="form-select" style="max-width: 260px;" onchange="this.form.submit()">
+    <form method="get" class="riwayat-filter">
+        <div class="riwayat-filter-label">
+            <span class="riwayat-filter-icon" aria-hidden="true">☷</span>
+            <span><strong>Daftar laporan</strong><small>Atur tampilan berdasarkan status</small></span>
+        </div>
+        <label class="visually-hidden" for="status">Filter status pengaduan</label>
+        <select id="status" name="status" class="form-select" onchange="this.form.submit()">
             <option value="">Semua status</option>
             @foreach (var s in Enum.GetValues<StatusLaporan>())
             {
@@ -49,40 +64,82 @@
 
     @if (!Model.Items.Any())
     {
-        <div class="sc-card sc-kosong">
-            <p class="mb-3">Belum ada pengaduan@(Model.FilterStatus.HasValue ? " dengan status ini" : "").</p>
-            <a asp-action="Buat" class="btn btn-sc-outline">Buat pengaduan pertama</a>
-        </div>
+        <section class="riwayat-empty">
+            <div class="riwayat-empty-art" aria-hidden="true">
+                <span class="riwayat-art-spark riwayat-art-spark-one">✦</span>
+                <span class="riwayat-art-spark riwayat-art-spark-two">·</span>
+                <div class="riwayat-art-paper">
+                    <svg viewBox="0 0 96 96" role="presentation">
+                        <path d="M29 17h25l15 15v42a5 5 0 0 1-5 5H29a5 5 0 0 1-5-5V22a5 5 0 0 1 5-5Z" />
+                        <path d="M54 18v15h15M35 45h27M35 55h20" />
+                        <path class="riwayat-art-heart" d="M49 70s-9-5.6-9-12a5.5 5.5 0 0 1 9-4.2 5.5 5.5 0 0 1 9 4.2c0 6.4-9 12-9 12Z" />
+                    </svg>
+                </div>
+                <span class="riwayat-art-dot"></span>
+            </div>
+            <div class="riwayat-empty-copy">
+                <span class="riwayat-empty-kicker">@(Model.FilterStatus.HasValue ? "FILTER LAPORAN" : "LANGKAH PERTAMA")</span>
+                @if (Model.FilterStatus.HasValue)
+                {
+                    <h2>Belum ada laporan dengan status ini</h2>
+                    <p>Coba pilih status lain untuk melihat laporanmu.</p>
+                    <a asp-action="Riwayat" class="btn btn-sc-outline">Tampilkan semua laporan</a>
+                }
+                else
+                {
+                    <h2>Ruang ini masih kosong</h2>
+                    <p>Kalau kamu mengalami atau menyaksikan perundungan, kamu bisa membuat laporan di sini. Perkembangannya nanti dapat dipantau dari halaman ini.</p>
+                    <a asp-action="Buat" class="btn btn-sc riwayat-empty-button">Buat laporan pertama <span aria-hidden="true">→</span></a>
+                }
+            </div>
+            @if (!Model.FilterStatus.HasValue)
+            {
+                <div class="riwayat-privacy-note"><span aria-hidden="true">▣</span> Laporanmu ditangani secara serius dan hanya dapat dilihat oleh admin/Satgas.</div>
+            }
+        </section>
     }
     else
     {
-        foreach (var item in Model.Items)
-        {
-            <a asp-action="Detail" asp-route-id="@item.IdPengaduan" class="sc-item">
-                <div>
-                    <div class="sc-item-judul">Pengaduan #@item.IdPengaduan &middot; @item.NamaKategori</div>
-                    <div class="sc-item-meta">
-                        @item.LokasiKejadian &middot; Kejadian @item.TanggalKejadian.ToString("dd MMM yyyy")
-                        &middot; Dikirim @item.TanggalPengaduan.ToString("dd MMM yyyy, HH:mm")
-                        @if (item.JumlahBukti > 0)
-                        {
-                            <span>&middot; @item.JumlahBukti bukti</span>
-                        }
+        <div class="riwayat-list-heading">
+            <span>Pengaduan terbaru</span>
+            <small>@Model.TotalData laporan</small>
+        </div>
+        <div class="riwayat-list">
+            @foreach (var item in Model.Items)
+            {
+                <a asp-action="Detail" asp-route-id="@item.IdPengaduan" class="riwayat-item">
+                    <div class="riwayat-item-mark" aria-hidden="true">▤</div>
+                    <div class="riwayat-item-main">
+                        <div class="riwayat-item-title-row">
+                            <div>
+                                <span class="riwayat-item-id">LAPORAN SC-@item.IdPengaduan.ToString("D3")</span>
+                                <h2>@item.NamaKategori</h2>
+                            </div>
+                            <span class="@item.Status.CssClass()">@item.Status.Label()</span>
+                        </div>
+                        <div class="riwayat-item-meta">
+                            <span><span aria-hidden="true">⌖</span> @item.LokasiKejadian</span>
+                            <span><span aria-hidden="true">◷</span> Kejadian @item.TanggalKejadian.ToString("dd MMM yyyy")</span>
+                            <span><span aria-hidden="true">↗</span> Dikirim @item.TanggalPengaduan.ToString("dd MMM yyyy, HH:mm")</span>
+                            @if (item.JumlahBukti > 0)
+                            {
+                                <span><span aria-hidden="true">▧</span> @item.JumlahBukti bukti</span>
+                            }
+                        </div>
                     </div>
-                </div>
-                <span class="@item.Status.CssClass()">@item.Status.Label()</span>
-            </a>
-        }
+                    <span class="riwayat-item-arrow" aria-hidden="true">→</span>
+                </a>
+            }
+        </div>
 
-        if (Model.TotalHalaman > 1)
+        @if (Model.TotalHalaman > 1)
         {
             <nav aria-label="Halaman riwayat">
-                <ul class="pagination justify-content-center mt-4">
+                <ul class="pagination justify-content-center riwayat-pagination">
                     @for (var i = 1; i <= Model.TotalHalaman; i++)
                     {
                         <li class="page-item @(i == Model.Halaman ? "active" : "")">
-                            <a class="page-link" asp-action="Riwayat"
-                               asp-route-halaman="@i" asp-route-status="@Model.FilterStatus">@i</a>
+                            <a class="page-link" asp-action="Riwayat" asp-route-halaman="@i" asp-route-status="@Model.FilterStatus">@i</a>
                         </li>
                     }
                 </ul>
