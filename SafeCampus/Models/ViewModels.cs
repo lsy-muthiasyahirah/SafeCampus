@@ -174,3 +174,11 @@ public class KirimTanggapanViewModel
     [Display(Name = "Isi Tanggapan")]
     public string IsiTanggapan { get; set; } = string.Empty;
 }
+
+// ===== ViewModel Landing Page =====
+public class LandingPageViewModel
+{
+    public List<Kategori> DaftarKategori  { get; set; } = new();
+    public int            TotalLaporan    { get; set; }
+    public int            LaporanSelesai  { get; set; }
+}

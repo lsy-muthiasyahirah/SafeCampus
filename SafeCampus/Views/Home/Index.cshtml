@@ -1,4 +1,292 @@
+@model SafeCampus.Models.LandingPageViewModel
 @{
+    Layout = null;
     ViewData["Title"] = "Beranda";
 }
-@* Halaman ini hanya redirect — logika ada di HomeController.Index *@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeCampus — Sistem Pengaduan &amp; Pendampingan Kampus</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+</head>
+<body class="landing-body">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg landing-nav sticky-top">
+        <div class="container">
+            <a asp-controller="Home" asp-action="Index" class="landing-brand">
+                <span class="landing-brand-icon">SC</span>
+                <span class="landing-brand-text">
+                    <strong>SafeCampus</strong>
+                    <small>Layanan Pengaduan Kampus</small>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#landingNavbar" aria-controls="landingNavbar"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="landingNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link landing-nav-link" href="#beranda">Beranda</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link landing-nav-link" href="#fitur">Keunggulan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link landing-nav-link" href="#alur">Alur Laporan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link landing-nav-link" href="#kategori">Kategori</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex gap-2">
+                    <a asp-controller="Account" asp-action="Login" class="btn-landing-outline">
+                        Masuk
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn-landing-primary">
+                        Daftar Akun
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="beranda" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-6">
+                    <div class="hero-badge">
+                        🛡️ Portal Resmi Pengaduan &amp; Perlindungan Mahasiswa
+                    </div>
+
+                    <h1 class="hero-title">
+                        Kampus Aman Dimulai dari <span>Keberanianmu Melapor</span>
+                    </h1>
+
+                    <p class="hero-subtitle">
+                        SafeCampus membantu mahasiswa melaporkan perundungan, pelecehan,
+                        diskriminasi, maupun pelanggaran kampus secara aman, terstruktur,
+                        dan terpantau langsung oleh tim Satgas kampus.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3">
+                        <a asp-controller="Account" asp-action="Login" class="btn-landing-primary px-4 py-3">
+                            Masuk &amp; Buat Pengaduan &rarr;
+                        </a>
+                        <a asp-controller="Account" asp-action="Register" class="btn-landing-outline px-4 py-3">
+                            Daftar Mahasiswa (NPM)
+                        </a>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="hero-stat-box">
+                            <strong>@Model.DaftarKategori.Count</strong>
+                            <span>Kategori Pengaduan</span>
+                        </div>
+                        <div class="hero-stat-box">
+                            <strong>@Model.TotalLaporan</strong>
+                            <span>Laporan Masuk</span>
+                        </div>
+                        <div class="hero-stat-box">
+                            <strong>@Model.LaporanSelesai</strong>
+                            <span>Telah Diselesaikan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="hero-panel">
+                        <div class="hero-panel-header">
+                            <div>
+                                <div class="fw-bold">Jaminan Perlindungan SafeCampus</div>
+                                <small style="color: var(--sc-peach);">Terintegrasi langsung dengan Tim Satgas</small>
+                            </div>
+                            <span class="hero-panel-pill">Privat &amp; Aman</span>
+                        </div>
+
+                        <div class="hero-panel-item">
+                            <div class="hero-panel-icon">🔒</div>
+                            <div>
+                                <h6>Identitas Pelapor Terlindungi</h6>
+                                <p>Data pelapor dan bukti hanya dapat dibuka oleh pemilik laporan dan admin berwenang.</p>
+                            </div>
+                        </div>
+
+                        <div class="hero-panel-item">
+                            <div class="hero-panel-icon">📎</div>
+                            <div>
+                                <h6>Dukungan Lampiran Bukti Valid</h6>
+                                <p>Lampirkan foto atau dokumen PDF (JPG, PNG, PDF) yang disimpan aman di luar akses publik.</p>
+                            </div>
+                        </div>
+
+                        <div class="hero-panel-item">
+                            <div class="hero-panel-icon">💬</div>
+                            <div>
+                                <h6>Tanggapan &amp; Riwayat Status Real-Time</h6>
+                                <p>Pantau setiap perubahan status dari validasi hingga selesai disertai ruang tanggapan dua arah.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- KEUNGGULAN -->
+    <section id="fitur" class="landing-section landing-section-alt">
+        <div class="container">
+            <div class="section-heading-center">
+                <span>Mengapa SafeCampus</span>
+                <h2>Sistem Pengaduan yang Cepat, Aman, dan Transparan</h2>
+                <p>Dirancang agar mahasiswa merasa didengar dan setiap laporan ditangani dengan alur yang jelas.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">🎓</div>
+                        <h5>Login Berbasis NPM</h5>
+                        <p>Akun mahasiswa terverifikasi menggunakan NPM dan jurusan sehingga pelaporan tetap tertib.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <h5>Akses Terkontrol</h5>
+                        <p>Laporan hanya dapat dilihat pelapor dan Satgas/Admin untuk menjaga privasi korban maupun pelapor.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">◷</div>
+                        <h5>Tracking Status Jelas</h5>
+                        <p>Ketahui apakah laporanmu sedang menunggu validasi, butuh informasi, diproses, atau selesai.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔔</div>
+                        <h5>Notifikasi &amp; Pendampingan</h5>
+                        <p>Terima pemberitahuan otomatis setiap kali ada pembaruan status maupun balasan tanggapan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALUR -->
+    <section id="alur" class="landing-section">
+        <div class="container">
+            <div class="section-heading-center">
+                <span>Alur Kerja</span>
+                <h2>4 Langkah Mudah Melaporkan Kejadian</h2>
+                <p>Mulai dari pembuatan akun hingga tindak lanjut penyelesaian laporan oleh tim kampus.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h5>Daftar / Masuk</h5>
+                        <p>Daftar sebagai mahasiswa memakai NPM dan pilih jurusan, lalu masuk ke akun SafeCampus.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h5>Kirim Pengaduan</h5>
+                        <p>Pilih kategori, isi data korban &amp; kronologi kejadian, serta unggah bukti pendukung.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h5>Validasi &amp; Tindak Lanjut</h5>
+                        <p>Tim Satgas/Admin memeriksa kelengkapan laporan dan memperbarui status penanganan.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">4</div>
+                        <h5>Pendampingan &amp; Selesai</h5>
+                        <p>Diskusikan tindak lanjut lewat fitur Tanggapan hingga kasus selesai ditangani.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KATEGORI -->
+    <section id="kategori" class="landing-section landing-section-alt">
+        <div class="container">
+            <div class="section-heading-center">
+                <span>Cakupan Laporan</span>
+                <h2>Kategori Pengaduan yang Ditangani</h2>
+                <p>Jenis pengaduan yang saat ini tersedia pada sistem SafeCampus.</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                @foreach (var k in Model.DaftarKategori)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="category-card">
+                            <h5>▤ @k.NamaKategori</h5>
+                            <p>@(string.IsNullOrWhiteSpace(k.Deskripsi) ? "Pengaduan terkait kategori ini akan ditangani oleh tim Satgas." : k.Deskripsi)</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="landing-section">
+        <div class="container">
+            <div class="cta-box">
+                <div>
+                    <h3>Mengalami atau Menyaksikan Tindakan Bullying?</h3>
+                    <p>Jangan diam sendiri. Masuk dengan akun mahasiswa untuk membuat laporan atau daftar sekarang jika belum memiliki akun.</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Account" asp-action="Login" class="btn-landing-primary px-4 py-3">
+                        Masuk Sekarang
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn-landing-outline px-4 py-3">
+                        Daftar Mahasiswa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>&copy; 2026 SafeCampus — Sistem Laporan Pengaduan Kampus</span>
+            <span>Masuk sebagai Mahasiswa (NPM) atau Admin Satgas</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

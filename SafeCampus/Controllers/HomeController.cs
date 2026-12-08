@@ -1,24 +1,43 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SafeCampus.Models;
 using System.Diagnostics;
-using System.Security.Claims;
 
 namespace SafeCampus.Controllers;
 
 public class HomeController : Controller
 {
-    [HttpGet]
-    public IActionResult Index()
-    {
-        // Kalau belum login, arahkan ke halaman login
-        if (User.Identity?.IsAuthenticated != true)
-            return RedirectToAction("Login", "Account");
+    private readonly ApplicationDbContext _db;
 
+    public HomeController(ApplicationDbContext db)
+    {
+        _db = db;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
         // Kalau sudah login, arahkan sesuai role
-        return User.IsInRole("admin")
-            ? RedirectToAction("Index",   "Admin")
-            : RedirectToAction("Riwayat", "Pengaduan");
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return User.IsInRole("admin")
+                ? RedirectToAction("Index",   "Admin")
+                : RedirectToAction("Riwayat", "Pengaduan");
+        }
+
+        // Tampilkan Landing Page untuk pengunjung yang belum login
+        var vm = new LandingPageViewModel
+        {
+            DaftarKategori = await _db.Kategori
+                .AsNoTracking()
+                .OrderBy(k => k.IdKategori)
+                .ToListAsync(),
+            TotalLaporan   = await _db.Pengaduan.AsNoTracking().CountAsync(),
+            LaporanSelesai = await _db.Pengaduan.AsNoTracking()
+                .CountAsync(p => p.Status == StatusLaporan.Selesai)
+        };
+
+        return View(vm);
     }
 
     public IActionResult Privacy() => View();
