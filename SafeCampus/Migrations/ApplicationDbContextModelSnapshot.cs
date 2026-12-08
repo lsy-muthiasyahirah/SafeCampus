@@ -51,7 +51,7 @@ namespace SafeCampus.Migrations
 
                     b.HasIndex("IdPengaduan");
 
-                    b.ToTable("bukti_pengaduan");
+                    b.ToTable("bukti_pengaduan", (string)null);
                 });
 
             modelBuilder.Entity("SafeCampus.Models.Jurusan", b =>
@@ -71,7 +71,7 @@ namespace SafeCampus.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("jurusan");
+                    b.ToTable("jurusan", (string)null);
 
                     b.HasData(
                         new
@@ -152,7 +152,7 @@ namespace SafeCampus.Migrations
 
                     b.HasKey("IdKategori");
 
-                    b.ToTable("kategori");
+                    b.ToTable("kategori", (string)null);
 
                     b.HasData(
                         new
@@ -223,7 +223,7 @@ namespace SafeCampus.Migrations
 
                     b.HasIndex("IdUser");
 
-                    b.ToTable("notifikasi");
+                    b.ToTable("notifikasi", (string)null);
                 });
 
             modelBuilder.Entity("SafeCampus.Models.Pengaduan", b =>
@@ -288,7 +288,7 @@ namespace SafeCampus.Migrations
 
                     b.HasIndex("IdPelapor");
 
-                    b.ToTable("pengaduan");
+                    b.ToTable("pengaduan", (string)null);
                 });
 
             modelBuilder.Entity("SafeCampus.Models.RiwayatStatus", b =>
@@ -334,7 +334,7 @@ namespace SafeCampus.Migrations
 
                     b.HasIndex("IdPengaduan");
 
-                    b.ToTable("riwayat_status");
+                    b.ToTable("riwayat_status", (string)null);
                 });
 
             modelBuilder.Entity("SafeCampus.Models.Tanggapan", b =>
@@ -375,7 +375,7 @@ namespace SafeCampus.Migrations
 
                     b.HasIndex("IdUser");
 
-                    b.ToTable("tanggapan");
+                    b.ToTable("tanggapan", (string)null);
                 });
 
             modelBuilder.Entity("SafeCampus.Models.User", b =>
@@ -425,7 +425,7 @@ namespace SafeCampus.Migrations
 
                     b.HasIndex("JurusanId");
 
-                    b.ToTable("users");
+                    b.ToTable("users", (string)null);
 
                     b.HasData(
                         new
