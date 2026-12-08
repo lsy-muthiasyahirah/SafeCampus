@@ -52,16 +52,12 @@ namespace SafeCampus.Migrations
                 column: "nama_jurusan",
                 value: "Manajemen Rekayasa");
 
-            migrationBuilder.InsertData(
-                table: "jurusan",
-                columns: new[] { "id_jurusan", "nama_jurusan" },
-                values: new object[,]
-                {
-                    { 8, "Administrasi Logistik" },
-                    { 9, "Bisnis Digital" },
-                    { 10, "Manajemen Transportasi" },
-                    { 11, "Manajemen" }
-                });
+            // Database yang sudah memiliki baris seed ini tidak boleh gagal
+            // karena duplicate primary key saat migration dijalankan ulang.
+            migrationBuilder.Sql("INSERT INTO `jurusan` (`id_jurusan`, `nama_jurusan`) VALUES (8, 'Administrasi Logistik') ON DUPLICATE KEY UPDATE `nama_jurusan` = 'Administrasi Logistik';");
+            migrationBuilder.Sql("INSERT INTO `jurusan` (`id_jurusan`, `nama_jurusan`) VALUES (9, 'Bisnis Digital') ON DUPLICATE KEY UPDATE `nama_jurusan` = 'Bisnis Digital';");
+            migrationBuilder.Sql("INSERT INTO `jurusan` (`id_jurusan`, `nama_jurusan`) VALUES (10, 'Manajemen Transportasi') ON DUPLICATE KEY UPDATE `nama_jurusan` = 'Manajemen Transportasi';");
+            migrationBuilder.Sql("INSERT INTO `jurusan` (`id_jurusan`, `nama_jurusan`) VALUES (11, 'Manajemen') ON DUPLICATE KEY UPDATE `nama_jurusan` = 'Manajemen';");
 
             migrationBuilder.UpdateData(
                 table: "kategori",
