@@ -1,0 +1,77 @@
+﻿@model List<SafeCampus.Models.Rujukan>
+
+@{
+    ViewData["Title"] = "Data Rujukan";
+    ViewData["Subtitle"] = "Daftar rujukan penanganan pengaduan";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="sc-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4>Data Rujukan</h4>
+                <p class="text-muted mb-0">
+                    Daftar rujukan pengaduan ke instansi atau layanan terkait.
+                </p>
+                <a asp-controller="Admin"
+                   asp-action="Pengaduan"
+                   class="btn btn-sc mt-3">
+                    Lihat Daftar Pengaduan
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["Sukses"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Sukses"]
+            </div>
+        }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="alert alert-info">
+                Belum ada data rujukan.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>ID Pengaduan</th>
+                            <th>Nama Pelapor</th>
+                            <th>Instansi Tujuan</th>
+                            <th>Jenis Layanan</th>
+                            <th>Tanggal Rujukan</th>
+                            <th>Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int no = 1;
+                        }
+                        @foreach (var item in Model)
+                        {<h4>Data Rujukan</h4>
+                            <tr>
+                                <td>@no</td>
+                                <td>SC-@item.IdPengaduan.ToString("D3")</td>
+                                <td>
+                                    @(item.Pengaduan?.Pelapor?.Nama ?? "-")
+                                </td>
+                                <td>@item.NamaInstansi</td>
+                                <td>@(item.JenisLayanan ?? "-")</td>
+                                <td>@item.TanggalRujukan.ToString("dd/MM/yyyy")</td>
+                                <td>@(item.Admin?.Nama ?? "-")</td>
+                            </tr>
+                            no++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

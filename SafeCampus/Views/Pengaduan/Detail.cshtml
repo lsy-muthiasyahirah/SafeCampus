@@ -107,6 +107,220 @@
         </div>
     }
 
+    
+    <!-- Catatan Tindak Lanjut (admin only) -->
+    @if (isAdmin)
+    {
+        <div class="sc-card">
+            <div class="sc-section-title">Catatan Tindak Lanjut</div>
+
+            <p class="text-muted" style="font-size:.88rem;">
+                Catatan ini bersifat internal dan hanya dapat dilihat oleh admin.
+            </p>
+
+            <!-- Form Tambah Catatan -->
+            <form asp-action="SimpanCatatanTindakLanjut" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="idPengaduan"
+                       value="@Model.IdPengaduan" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Tindakan yang Dilakukan
+                    </label>
+                    <textarea name="tindakan" class="form-control"
+                              rows="3" required
+                              placeholder="Jelaskan tindakan yang dilakukan admin..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Hasil Tindak Lanjut
+                    </label>
+                    <textarea name="hasil" class="form-control"
+                              rows="3" required
+                              placeholder="Jelaskan hasil dari tindakan tersebut..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-sc">
+                    Simpan Catatan Tindak Lanjut
+                </button>
+
+                <a asp-controller="Admin"
+                   asp-action="TambahRujukan"
+                   asp-route-idPengaduan="@Model.IdPengaduan"
+                   class="btn btn-sc-outline mt-2">
+                    Tambah Rujukan
+                </a>
+            </form>
+
+            <hr />
+
+            <!-- Riwayat Catatan -->
+            <h6 class="fw-bold mb-3">Riwayat Tindakan</h6>
+
+            @if (Model.DaftarCatatanTindakLanjut.Any())
+            {
+                @foreach (var c in Model.DaftarCatatanTindakLanjut
+                    .OrderByDescending(x => x.TanggalTindakan))
+                {
+                    <div class="mb-3 p-3 rounded"
+                         style="background:#FFF8F0; border:1px solid #FFD6A5;">
+
+                        <div class="d-flex justify-content-between flex-wrap">
+                            <strong style="color:#5C3D2E;">
+                                @(c.Admin?.Nama ?? "Admin")
+                            </strong>
+
+                            <small class="text-muted">
+                                @c.TanggalTindakan.ToString("dd MMM yyyy, HH:mm")
+                            </small>
+                        </div>
+
+                        <p class="mb-1 mt-2">
+                            <strong>Tindakan:</strong><br />
+                            @c.Tindakan
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Hasil:</strong><br />
+                            @c.Hasil
+                        </p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Belum ada catatan tindak lanjut.
+                </p>
+            }
+        </div>
+    }
+
+    
+    <!-- Riwayat Rujukan (admin only) -->
+    @if (isAdmin)
+    {
+        <div class="sc-card">
+            <div class="sc-section-title">Riwayat Rujukan</div>
+            <p class="text-muted" style="font-size:.88rem;">
+                Riwayat rujukan pengaduan ke instansi atau layanan terkait.
+            </p>
+
+            @if (Model.DaftarRujukan.Any())
+            {
+                @foreach (var r in Model.DaftarRujukan
+                    .OrderByDescending(x => x.TanggalRujukan))
+                {
+                    <div class="mb-3 p-3 rounded"
+                         style="background:#FFF8F0; border:1px solid #FFD6A5;">
+
+                        <div class="d-flex justify-content-between flex-wrap">
+                            <strong style="color:#5C3D2E;">
+                                @(r.Admin?.Nama ?? "Admin")
+                            </strong>
+                            <small class="text-muted">
+                                @r.TanggalRujukan.ToString("dd MMM yyyy")
+                            </small>
+                        </div>
+
+                        <p class="mb-1 mt-2">
+                            <strong>Instansi Tujuan:</strong><br />
+                            @r.NamaInstansi
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Jenis Layanan:</strong><br />
+                            @(string.IsNullOrWhiteSpace(r.JenisLayanan) ? "-" : r.JenisLayanan)
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Alasan Rujukan:</strong><br />
+                            @r.Alasan
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Keterangan:</strong><br />
+                            @(string.IsNullOrWhiteSpace(r.Keterangan) ? "-" : r.Keterangan)
+                        </p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Belum ada riwayat rujukan untuk pengaduan ini.
+                </p>
+            }
+        </div>
+    }
+
+    
+    <!-- Catatan Pendampingan (admin only) -->
+    @if (isAdmin)
+    {
+        <div class="sc-card">
+            <div class="sc-section-title">Riwayat Pendampingan</div>
+
+            <p class="text-muted" style="font-size:.88rem;">
+                Catatan proses dan hasil pendampingan untuk pengaduan ini.
+            </p>
+
+            @if (Model.DaftarCatatanPendampingan.Any())
+            {
+                @foreach (var c in Model.DaftarCatatanPendampingan
+                    .OrderByDescending(x => x.TanggalPendampingan))
+                {
+                    <div class="mb-3 p-3 rounded"
+                         style="background:#FFF8F0; border:1px solid #FFD6A5;">
+
+                        <div class="d-flex justify-content-between flex-wrap">
+                            <strong style="color:#5C3D2E;">
+                                @(c.Admin?.Nama ?? "Admin")
+                            </strong>
+
+                            <small class="text-muted">
+                                @c.TanggalPendampingan.ToString("dd MMM yyyy")
+                            </small>
+                        </div>
+
+                        <p class="mb-1 mt-2">
+                            <strong>Jenis Pendampingan:</strong><br />
+                            @c.JenisPendampingan
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Deskripsi:</strong><br />
+                            @c.Deskripsi
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Hasil:</strong><br />
+                            @c.Hasil
+                        </p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Belum ada catatan pendampingan.
+                </p>
+            }
+
+            <a asp-controller="Admin"
+               asp-action="TambahPendampingan"
+               asp-route-idPengaduan="@Model.IdPengaduan"
+               class="btn btn-sc-outline mt-2">
+                Tambah Catatan Pendampingan
+            </a>
+        </div>
+    }
+
+
+
     <!-- Tanggapan -->
     <div class="sc-card">
         <div class="sc-section-title d-flex justify-content-between">

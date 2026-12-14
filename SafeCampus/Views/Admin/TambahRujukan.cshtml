@@ -1,0 +1,96 @@
+﻿@model SafeCampus.Models.RujukanViewModel
+
+@{
+    ViewData["Title"] = "Tambah Rujukan";
+    ViewData["Subtitle"] = "Catat rujukan untuk pengaduan";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="sc-card">
+        <h4 class="mb-3">Tambah Rujukan</h4>
+
+        <div class="mb-3">
+            <label class="form-label">ID Pengaduan</label>
+            <input class="form-control"
+                   value="SC-@Model.IdPengaduan.ToString("D3")"
+                   readonly />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nama Pelapor</label>
+            <input class="form-control"
+                   value="@Model.NamaPelapor"
+                   readonly />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Kategori Pengaduan</label>
+            <input class="form-control"
+                   value="@Model.NamaKategori"
+                   readonly />
+        </div>
+
+        <form asp-action="TambahRujukan" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="IdPengaduan" />
+
+            <div class="mb-3">
+                <label asp-for="NamaInstansi" class="form-label">
+                    Nama Instansi Tujuan
+                </label>
+                <input asp-for="NamaInstansi" class="form-control"
+                       placeholder="Contoh: Unit Layanan Konseling" />
+                <span asp-validation-for="NamaInstansi"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="JenisLayanan" class="form-label">
+                    Jenis Layanan
+                </label>
+                <input asp-for="JenisLayanan" class="form-control"
+                       placeholder="Contoh: Konseling atau bantuan hukum" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Alasan" class="form-label">
+                    Alasan Rujukan
+                </label>
+                <textarea asp-for="Alasan" class="form-control"
+                          rows="3"></textarea>
+                <span asp-validation-for="Alasan"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TanggalRujukan" class="form-label">
+                    Tanggal Rujukan
+                </label>
+                <input asp-for="TanggalRujukan" type="date"
+                       class="form-control" />
+                <span asp-validation-for="TanggalRujukan"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Keterangan" class="form-label">
+                    Keterangan Tambahan
+                </label>
+                <textarea asp-for="Keterangan" class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    Simpan Rujukan
+                </button>
+
+                <a asp-action="Rujukan" class="btn btn-secondary">
+                    Kembali
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -15,6 +15,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tanggapan>     Tanggapan      { get; set; }
     public DbSet<RiwayatStatus> RiwayatStatus  { get; set; }
     public DbSet<Notifikasi>    Notifikasi     { get; set; }
+    public DbSet<CatatanTindakLanjut> CatatanTindakLanjut { get; set; }
+    public DbSet<Rujukan> Rujukan { get; set; }
+    public DbSet<CatatanPendampingan> CatatanPendampingan { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -207,6 +207,12 @@ public class PengaduanController : Controller
             .Include(p => p.DaftarTanggapan)
                 .ThenInclude(t => t.User)
             .Include(p => p.DaftarRiwayat)
+            .Include(p => p.DaftarCatatanTindakLanjut)
+                .ThenInclude(c => c.Admin)
+            .Include(p => p.DaftarCatatanPendampingan)
+                .ThenInclude(c => c.Admin)
+            .Include(p => p.DaftarRujukan)
+                .ThenInclude(r => r.Admin)
             .FirstOrDefaultAsync(p => p.IdPengaduan == id);
 
         // NotFound (bukan Forbid) agar orang lain tidak tahu laporan itu ada
@@ -285,6 +291,49 @@ public class PengaduanController : Controller
         ViewBag.IdPengaduan = id;
         return View(new KirimTanggapanViewModel { IdPengaduan = id });
     }
+
+
+    // ============================================================
+    //  SIMPAN CATATAN TINDAK LANJUT (admin only)
+    // ============================================================
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> SimpanCatatanTindakLanjut(
+        int idPengaduan,
+        string tindakan,
+        string hasil)
+    {
+        var pengaduan = await _db.Pengaduan
+            .FirstOrDefaultAsync(p => p.IdPengaduan == idPengaduan);
+
+        if (pengaduan is null)
+            return NotFound();
+
+        if (string.IsNullOrWhiteSpace(tindakan) ||
+            string.IsNullOrWhiteSpace(hasil))
+        {
+            TempData["Error"] = "Tindakan dan hasil tindak lanjut wajib diisi.";
+            return RedirectToAction(nameof(Detail), new { id = idPengaduan });
+        }
+
+        var catatan = new CatatanTindakLanjut
+        {
+            IdPengaduan = idPengaduan,
+            IdAdmin = AmbilIdUser(),
+            Tindakan = tindakan.Trim(),
+            Hasil = hasil.Trim(),
+            TanggalTindakan = DateTime.Now
+        };
+
+        _db.CatatanTindakLanjut.Add(catatan);
+        await _db.SaveChangesAsync();
+
+        TempData["Sukses"] = "Catatan tindak lanjut berhasil disimpan.";
+
+        return RedirectToAction(nameof(Detail), new { id = idPengaduan });
+    }
+
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> KirimTanggapan(KirimTanggapanViewModel vm)

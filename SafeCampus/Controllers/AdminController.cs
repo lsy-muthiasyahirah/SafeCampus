@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SafeCampus.Models;
+using System.Security.Claims;
 
 namespace SafeCampus.Controllers;
 
@@ -14,6 +15,12 @@ public class AdminController : Controller
     public AdminController(ApplicationDbContext db)
     {
         _db = db;
+    }
+
+    private int AmbilIdUser()
+    {
+        var klaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(klaim, out var id) ? id : 0;
     }
 
     // ============================================================
@@ -171,6 +178,167 @@ public class AdminController : Controller
 
         return View(vm);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Rujukan()
+    {
+        var daftarRujukan = await _db.Rujukan
+            .Include(r => r.Pengaduan)
+                .ThenInclude(p => p!.Pelapor)
+            .Include(r => r.Admin)
+            .OrderByDescending(r => r.TanggalRujukan)
+            .ToListAsync();
+
+        return View(daftarRujukan);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> TambahRujukan(int idPengaduan)
+    {
+        var pengaduan = await _db.Pengaduan
+            .Include(p => p.Pelapor)
+            .Include(p => p.Kategori)
+            .FirstOrDefaultAsync(p => p.IdPengaduan == idPengaduan);
+
+        if (pengaduan == null)
+        {
+            return NotFound();
+        }
+
+        var vm = new RujukanViewModel
+        {
+            IdPengaduan = pengaduan.IdPengaduan,
+            NamaPelapor = pengaduan.Pelapor?.Nama,
+            NamaKategori = pengaduan.Kategori?.NamaKategori,
+            TanggalRujukan = DateTime.Today
+        };
+
+        return View(vm);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> TambahPendampingan(int idPengaduan)
+    {
+        var pengaduan = await _db.Pengaduan
+            .Include(p => p.Pelapor)
+            .Include(p => p.Kategori)
+            .FirstOrDefaultAsync(p => p.IdPengaduan == idPengaduan);
+
+        if (pengaduan == null)
+        {
+            return NotFound();
+        }
+
+        var vm = new CatatanPendampinganViewModel
+        {
+            IdPengaduan = pengaduan.IdPengaduan,
+            NamaPelapor = pengaduan.Pelapor?.Nama,
+            NamaKategori = pengaduan.Kategori?.NamaKategori,
+            TanggalPendampingan = DateTime.Today
+        };
+
+        return View(vm);
+    }
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TambahPendampingan(
+        CatatanPendampinganViewModel vm)
+    {
+        var pengaduan = await _db.Pengaduan
+            .Include(p => p.Pelapor)
+            .Include(p => p.Kategori)
+            .FirstOrDefaultAsync(p => p.IdPengaduan == vm.IdPengaduan);
+
+        if (pengaduan == null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            vm.NamaPelapor = pengaduan.Pelapor?.Nama;
+            vm.NamaKategori = pengaduan.Kategori?.NamaKategori;
+
+            return View(vm);
+        }
+
+        int idAdmin = AmbilIdUser();
+
+        if (idAdmin <= 0)
+        {
+            return Forbid();
+        }
+
+        var catatan = new CatatanPendampingan
+        {
+            IdPengaduan = vm.IdPengaduan,
+            IdAdmin = idAdmin,
+            JenisPendampingan = vm.JenisPendampingan.Trim(),
+            Deskripsi = vm.Deskripsi.Trim(),
+            Hasil = vm.Hasil.Trim(),
+            TanggalPendampingan = vm.TanggalPendampingan
+        };
+
+        _db.CatatanPendampingan.Add(catatan);
+        await _db.SaveChangesAsync();
+
+        TempData["Sukses"] = "Catatan pendampingan berhasil disimpan.";
+
+        return RedirectToAction(nameof(Pendampingan));
+    }
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TambahRujukan(RujukanViewModel vm)
+    {
+        var pengaduan = await _db.Pengaduan
+            .Include(p => p.Pelapor)
+            .Include(p => p.Kategori)
+            .FirstOrDefaultAsync(p => p.IdPengaduan == vm.IdPengaduan);
+
+        if (pengaduan == null)
+        {
+            return NotFound();
+        }
+
+        // Jika validasi gagal, tampilkan kembali informasi pengaduan.
+        if (!ModelState.IsValid)
+        {
+            vm.NamaPelapor = pengaduan.Pelapor?.Nama;
+            vm.NamaKategori = pengaduan.Kategori?.NamaKategori;
+
+            return View(vm);
+        }
+
+        int idAdmin = AmbilIdUser();
+
+        if (idAdmin <= 0)
+        {
+            return Forbid();
+        }
+
+        var rujukan = new Rujukan
+        {
+            IdPengaduan = vm.IdPengaduan,
+            IdAdmin = idAdmin,
+            NamaInstansi = vm.NamaInstansi.Trim(),
+            JenisLayanan = vm.JenisLayanan?.Trim() ?? string.Empty,
+            Alasan = vm.Alasan.Trim(),
+            TanggalRujukan = vm.TanggalRujukan,
+            Keterangan = vm.Keterangan?.Trim()
+        };
+
+        _db.Rujukan.Add(rujukan);
+        await _db.SaveChangesAsync();
+
+        TempData["Sukses"] = "Data rujukan berhasil disimpan.";
+
+        return RedirectToAction(nameof(Rujukan));
+    }
+
 
     // ============================================================
     //  DETAIL PENGADUAN (Redirect ke PengaduanController.Detail)

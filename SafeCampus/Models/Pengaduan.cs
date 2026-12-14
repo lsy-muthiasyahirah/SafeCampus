@@ -43,6 +43,9 @@ public class Pengaduan : EntitasLaporan
     public List<Tanggapan>      DaftarTanggapan { get; set; } = new();
     public List<RiwayatStatus>  DaftarRiwayat   { get; set; } = new();
     public List<Notifikasi>     DaftarNotifikasi { get; set; } = new();
+    public List<CatatanTindakLanjut> DaftarCatatanTindakLanjut { get; set; } = new();
+    public List<Rujukan> DaftarRujukan { get; set; } = new();
+    public List<CatatanPendampingan> DaftarCatatanPendampingan { get; set; } = new();
 
     // Perubahan status dipusatkan di sini.
     public void UbahStatus(StatusLaporan statusBaru) => Status = statusBaru;
