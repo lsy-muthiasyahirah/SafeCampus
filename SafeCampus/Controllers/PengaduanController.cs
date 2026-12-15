@@ -95,13 +95,6 @@ public class PengaduanController : Controller
             })
             .ToListAsync();
 
-        ViewBag.Notifikasi = await _db.Notifikasi
-            .AsNoTracking()
-            .Where(n => n.IdUser == idUser && !n.SudahDibaca)
-            .OrderByDescending(n => n.TanggalNotifikasi)
-            .Take(5)
-            .ToListAsync();
-
         return View(new RiwayatPengaduanViewModel
         {
             Items        = items,
@@ -173,6 +166,21 @@ public class PengaduanController : Controller
                 DiubahOleh       = User.FindFirstValue(ClaimTypes.Name) ?? "Sistem",
                 Keterangan       = "Pengaduan berhasil dikirim dan menunggu penanganan."
             });
+
+            var adminIds = await _db.Users
+                .Where(u => u.Role == "admin")
+                .Select(u => u.IdUser)
+                .ToListAsync();
+
+            foreach (var adminId in adminIds)
+            {
+                pengaduan.DaftarNotifikasi.Add(new Notifikasi
+                {
+                    IdUser = adminId,
+                    Pesan = "Pengaduan baru telah dikirim oleh mahasiswa.",
+                    TanggalNotifikasi = pengaduan.TanggalPengaduan
+                });
+            }
 
             _db.Pengaduan.Add(pengaduan);
             await _db.SaveChangesAsync();
@@ -249,6 +257,7 @@ public class PengaduanController : Controller
         if (pengaduan is null) return NotFound();
 
         var statusLama = pengaduan.Status;
+        var tanggalPerubahan = DateTime.Now;
         pengaduan.UbahStatus(statusBaru);
 
         // Catat riwayat perubahan
@@ -257,6 +266,7 @@ public class PengaduanController : Controller
             StatusSebelumnya = statusLama.ToString(),
             StatusSesudahnya = statusBaru.ToString(),
             DiubahOleh       = User.FindFirstValue(ClaimTypes.Name) ?? "Admin",
+            TanggalPerubahan  = tanggalPerubahan,
             Keterangan       = keterangan
         });
 
@@ -265,7 +275,8 @@ public class PengaduanController : Controller
         {
             IdUser    = pengaduan.IdPelapor,
             IdPengaduan = pengaduan.IdPengaduan,
-            Pesan     = $"Status pengaduan #{pengaduan.IdPengaduan} diubah menjadi: {statusBaru.Label()}"
+            Pesan     = $"Status pengaduan #{pengaduan.IdPengaduan} diubah menjadi: {statusBaru.Label()}",
+            TanggalNotifikasi = tanggalPerubahan
         });
 
         await _db.SaveChangesAsync();
@@ -327,6 +338,13 @@ public class PengaduanController : Controller
         };
 
         _db.CatatanTindakLanjut.Add(catatan);
+        _db.Notifikasi.Add(new Notifikasi
+        {
+            IdUser = pengaduan.IdPelapor,
+            IdPengaduan = idPengaduan,
+            Pesan = $"Admin menambahkan catatan tindak lanjut pada pengaduan #{idPengaduan}.",
+            TanggalNotifikasi = DateTime.Now
+        });
         await _db.SaveChangesAsync();
 
         TempData["Sukses"] = "Catatan tindak lanjut berhasil disimpan.";
@@ -372,7 +390,10 @@ public class PengaduanController : Controller
         {
             IdUser      = penerimaNot,
             IdPengaduan = vm.IdPengaduan,
-            Pesan       = $"Tanggapan baru pada pengaduan #{vm.IdPengaduan}."
+            Pesan       = IsAdmin
+                ? $"Tanggapan dari admin pada pengaduan #{vm.IdPengaduan}."
+                : $"Tanggapan dari mahasiswa pada pengaduan #{vm.IdPengaduan}.",
+            TanggalNotifikasi = tanggapan.TanggalTanggapan
         });
 
         await _db.SaveChangesAsync();

@@ -1,5 +1,4 @@
 @model SafeCampus.Models.RiwayatPengaduanViewModel
-@using SafeCampus.Models
 @{
     ViewData["Title"] = "Riwayat Pengaduan";
 }
@@ -26,25 +25,6 @@
     @if (TempData["Sukses"] is string sukses)
     {
         <div class="riwayat-success" role="status"><span aria-hidden="true">✓</span> @sukses</div>
-    }
-
-    @if (ViewBag.Notifikasi is List<Notifikasi> daftarNotif && daftarNotif.Any())
-    {
-        <section class="riwayat-notice" aria-label="Pemberitahuan terbaru">
-            <div class="riwayat-notice-icon" aria-hidden="true">↻</div>
-            <div class="riwayat-notice-content">
-                <h2>Perkembangan laporanmu</h2>
-                <ul>
-                    @foreach (var n in daftarNotif)
-                    {
-                        <li>
-                            <a asp-action="Detail" asp-route-id="@n.IdPengaduan">@n.Pesan</a>
-                            <time>@n.TanggalNotifikasi.ToString("dd MMM yyyy, HH:mm")</time>
-                        </li>
-                    }
-                </ul>
-            </div>
-        </section>
     }
 
     <form method="get" class="riwayat-filter">

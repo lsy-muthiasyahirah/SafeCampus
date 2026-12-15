@@ -282,6 +282,13 @@ public class AdminController : Controller
         };
 
         _db.CatatanPendampingan.Add(catatan);
+        _db.Notifikasi.Add(new Notifikasi
+        {
+            IdUser = pengaduan.IdPelapor,
+            IdPengaduan = pengaduan.IdPengaduan,
+            Pesan = $"Admin menambahkan catatan pendampingan pada pengaduan #{pengaduan.IdPengaduan}.",
+            TanggalNotifikasi = DateTime.Now
+        });
         await _db.SaveChangesAsync();
 
         TempData["Sukses"] = "Catatan pendampingan berhasil disimpan.";
@@ -332,6 +339,13 @@ public class AdminController : Controller
         };
 
         _db.Rujukan.Add(rujukan);
+        _db.Notifikasi.Add(new Notifikasi
+        {
+            IdUser = pengaduan.IdPelapor,
+            IdPengaduan = pengaduan.IdPengaduan,
+            Pesan = $"Admin menambahkan rujukan pada pengaduan #{pengaduan.IdPengaduan}.",
+            TanggalNotifikasi = DateTime.Now
+        });
         await _db.SaveChangesAsync();
 
         TempData["Sukses"] = "Data rujukan berhasil disimpan.";

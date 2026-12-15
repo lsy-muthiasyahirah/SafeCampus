@@ -387,7 +387,7 @@
                             @* NOTIFIKASI KHUSUS MAHASISWA *@
                             @if (!User.IsInRole("admin"))
                             {
-                                @await Html.PartialAsync("_Notifikasi")
+                                @await Component.InvokeAsync("Notifikasi")
                             }
 
                             <!-- INFORMASI AKUN -->

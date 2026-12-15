@@ -1,12 +1,9 @@
 ﻿
-@using SafeCampus.Models
-@using System.Linq
+@model IEnumerable<SafeCampus.Models.Notifikasi>
 
 @{
-    var daftarNotifikasi = ViewBag.NotifikasiList as IEnumerable<Notifikasi>
-        ?? Enumerable.Empty<Notifikasi>();
-
-    var jumlahBelumDibaca = daftarNotifikasi.Count(n => !n.SudahDibaca);
+    var daftarNotifikasi = Model.ToList();
+    var jumlahBelumDibaca = daftarNotifikasi.Count;
 }
 
 <style>
@@ -287,7 +284,13 @@
                         <div class="notification-content">
 
                             <div class="notification-title">
-                                Status pengaduan diperbarui
+                                @(item.Pesan.StartsWith("Pengaduan baru") ? "Pengaduan baru masuk" :
+                                  item.Pesan.StartsWith("Admin menambahkan catatan tindak lanjut") ? "Catatan tindak lanjut dari admin" :
+                                  item.Pesan.StartsWith("Admin menambahkan rujukan") ? "Rujukan dari admin" :
+                                  item.Pesan.StartsWith("Admin menambahkan catatan pendampingan") ? "Catatan pendampingan dari admin" :
+                                  item.Pesan.StartsWith("Tanggapan dari admin") ? "Tanggapan dari admin" :
+                                  item.Pesan.StartsWith("Tanggapan dari mahasiswa") ? "Tanggapan dari mahasiswa" :
+                                  "Status pengaduan diperbarui")
                             </div>
 
                             <p>@item.Pesan</p>
