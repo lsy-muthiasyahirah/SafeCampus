@@ -39,6 +39,71 @@ public class PengaduanController : Controller
 
     private bool IsAdmin => User.IsInRole("admin");
 
+    [HttpGet]
+    public async Task<IActionResult> Dashboard(string? tab = "semua", int? selectedId = null)
+    {
+        if (IsAdmin)
+            return RedirectToAction("Index", "Admin");
+
+        var idUser = AmbilIdUser();
+        var semua = await _db.Pengaduan
+            .AsNoTracking()
+            .Where(p => p.IdPelapor == idUser)
+            .Include(p => p.Kategori)
+            .Include(p => p.DaftarBukti)
+            .OrderByDescending(p => p.TanggalPengaduan)
+            .ToListAsync();
+
+        var seluruhLaporan = semua.Select(p => new DashboardLaporanItem
+        {
+            IdPengaduan = p.IdPengaduan,
+            NamaKategori = p.Kategori?.NamaKategori ?? "-",
+            LokasiKejadian = p.LokasiKejadian,
+            TanggalKejadian = p.TanggalKejadian,
+            TanggalPengaduan = p.TanggalPengaduan,
+            Deskripsi = p.Deskripsi,
+            Status = p.Status,
+            Bukti = p.DaftarBukti.Select(b => new DashboardBuktiItem
+            {
+                IdBukti = b.IdBukti,
+                NamaFile = b.NamaFile
+            }).ToList()
+        }).ToList();
+
+        tab = tab?.ToLowerInvariant() switch
+        {
+            "validasi" or "proses" or "selesai" => tab.ToLowerInvariant(),
+            _ => "semua"
+        };
+
+        var laporanTerfilter = tab switch
+        {
+            "validasi" => seluruhLaporan.Where(p => p.Status == StatusLaporan.MenungguValidasi).ToList(),
+            "proses" => seluruhLaporan.Where(p => p.Status is StatusLaporan.Valid or StatusLaporan.ButuhInformasi or StatusLaporan.Diproses).ToList(),
+            "selesai" => seluruhLaporan.Where(p => p.Status is StatusLaporan.Selesai or StatusLaporan.Ditolak).ToList(),
+            _ => seluruhLaporan
+        };
+
+        var laporanTerpilih = laporanTerfilter.FirstOrDefault(p => p.IdPengaduan == selectedId)
+            ?? laporanTerfilter.FirstOrDefault();
+
+        var vm = new MahasiswaDashboardViewModel
+        {
+            JumlahTotal = seluruhLaporan.Count,
+            JumlahValidasi = seluruhLaporan.Count(p => p.Status == StatusLaporan.MenungguValidasi),
+            JumlahProses = seluruhLaporan.Count(p => p.Status is StatusLaporan.Valid or StatusLaporan.ButuhInformasi or StatusLaporan.Diproses),
+            JumlahSelesai = seluruhLaporan.Count(p => p.Status is StatusLaporan.Selesai or StatusLaporan.Ditolak),
+            TabAktif = tab,
+            Laporan = laporanTerfilter,
+            LaporanTerpilih = laporanTerpilih
+        };
+
+        ViewBag.NotifikasiBelumDibaca = await _db.Notifikasi.AsNoTracking()
+            .CountAsync(n => n.IdUser == idUser && !n.SudahDibaca);
+
+        return View(vm);
+    }
+
     // ============================================================
     //  INDEX — Arahkan ke Dashboard Admin baru / Riwayat Mahasiswa
     // ============================================================
@@ -47,7 +112,7 @@ public class PengaduanController : Controller
     public IActionResult Index(StatusLaporan? status, int halaman = 1)
     {
         if (!IsAdmin)
-            return RedirectToAction(nameof(Riwayat));
+            return RedirectToAction(nameof(Dashboard));
 
         if (status.HasValue || halaman > 1)
             return RedirectToAction("Pengaduan", "Admin", new { status, halaman });
@@ -60,7 +125,7 @@ public class PengaduanController : Controller
     // ============================================================
 
     [HttpGet]
-    public async Task<IActionResult> Riwayat(StatusLaporan? status, int halaman = 1)
+    public async Task<IActionResult> Riwayat(string? tab = null, StatusLaporan? status = null, int halaman = 1)
     {
         var idUser = AmbilIdUser();
 
@@ -68,12 +133,31 @@ public class PengaduanController : Controller
         if (IsAdmin)
             return RedirectToAction("Pengaduan", "Admin");
 
+        tab ??= status switch
+        {
+            StatusLaporan.MenungguValidasi => "validasi",
+            StatusLaporan.Valid or StatusLaporan.ButuhInformasi or StatusLaporan.Diproses => "proses",
+            StatusLaporan.Selesai or StatusLaporan.Ditolak => "selesai",
+            _ => "semua"
+        };
+        tab = tab.ToLowerInvariant() is "validasi" or "proses" or "selesai" ? tab.ToLowerInvariant() : "semua";
+
         var query = _db.Pengaduan
             .AsNoTracking()
             .Where(p => p.IdPelapor == idUser);
 
-        if (status.HasValue)
-            query = query.Where(p => p.Status == status.Value);
+        ViewBag.JumlahSemua = await query.CountAsync();
+        ViewBag.JumlahValidasi = await query.CountAsync(p => p.Status == StatusLaporan.MenungguValidasi);
+        ViewBag.JumlahProses = await query.CountAsync(p => p.Status == StatusLaporan.Valid || p.Status == StatusLaporan.ButuhInformasi || p.Status == StatusLaporan.Diproses);
+        ViewBag.JumlahSelesai = await query.CountAsync(p => p.Status == StatusLaporan.Selesai || p.Status == StatusLaporan.Ditolak);
+
+        query = tab switch
+        {
+            "validasi" => query.Where(p => p.Status == StatusLaporan.MenungguValidasi),
+            "proses" => query.Where(p => p.Status == StatusLaporan.Valid || p.Status == StatusLaporan.ButuhInformasi || p.Status == StatusLaporan.Diproses),
+            "selesai" => query.Where(p => p.Status == StatusLaporan.Selesai || p.Status == StatusLaporan.Ditolak),
+            _ => query
+        };
 
         var total        = await query.CountAsync();
         var totalHalaman = Math.Max(1, (int)Math.Ceiling(total / (double)UkuranHalaman));
@@ -98,7 +182,7 @@ public class PengaduanController : Controller
         return View(new RiwayatPengaduanViewModel
         {
             Items        = items,
-            FilterStatus = status,
+            FilterTab    = tab,
             Halaman      = halaman,
             TotalHalaman = totalHalaman,
             TotalData    = total

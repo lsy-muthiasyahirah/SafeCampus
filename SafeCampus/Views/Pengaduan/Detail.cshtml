@@ -21,16 +21,37 @@
 
     @if (TempData["PengaduanBaruBerhasil"] is not null)
     {
-        <section class="sc-submission-success" role="status" aria-live="polite">
-            <div class="sc-submission-success-icon" aria-hidden="true">✓</div>
-            <div class="sc-submission-success-copy">
-                <span class="sc-submission-success-label">LAPORAN TERKIRIM</span>
-                <h2>Pengaduan berhasil dilaporkan</h2>
-                <p>Laporanmu sudah tersimpan dan akan ditinjau oleh admin/Satgas. Kamu bisa memantau perkembangannya kapan saja.</p>
-                <div class="sc-submission-reference"><span>Nomor laporan</span><strong>SC-@Model.IdPengaduan.ToString("D3")</strong></div>
+        <div class="modal fade sc-success-modal" id="pengaduanBerhasilModal" tabindex="-1"
+             aria-labelledby="pengaduanBerhasilTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div class="sc-success-modal-icon" aria-hidden="true">
+                            <svg viewBox="0 0 48 48"><path d="m14 24 7 7 14-15" /></svg>
+                        </div>
+                        <span class="sc-success-modal-eyebrow">LAPORAN TERKIRIM</span>
+                        <h2 id="pengaduanBerhasilTitle">Pengaduan berhasil dilaporkan</h2>
+                        <p>Laporanmu sudah tersimpan dan akan ditinjau oleh admin/Satgas. Kamu bisa memantau perkembangannya di riwayat pengaduan.</p>
+                        <div class="sc-success-modal-reference">
+                            <span>Nomor laporan</span>
+                            <strong>SC-@Model.IdPengaduan.ToString("D3")</strong>
+                        </div>
+                        <button type="button" class="btn sc-success-modal-button" data-bs-dismiss="modal">Lihat detail laporan</button>
+                        <a asp-action="Riwayat" class="sc-success-modal-link">Ke riwayat pengaduan <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
             </div>
-            <a asp-action="Riwayat" class="sc-submission-history">Lihat riwayat <span aria-hidden="true">→</span></a>
-        </section>
+        </div>
+        @section Scripts {
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const modalElement = document.getElementById('pengaduanBerhasilModal');
+                    if (modalElement && window.bootstrap) {
+                        bootstrap.Modal.getOrCreateInstance(modalElement).show();
+                    }
+                });
+            </script>
+        }
     }
     else if (TempData["Sukses"] is string sukses)
     {

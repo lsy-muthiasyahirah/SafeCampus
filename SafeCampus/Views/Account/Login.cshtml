@@ -20,6 +20,8 @@
         .link-custom { color: #F28C28; font-weight: 600; text-decoration: none; }
         .link-custom:hover { color: #E76F51; }
         .text-primer { color: #5C3D2E; }
+        .forgot-link { display: block; margin-top: -10px; margin-bottom: 18px; color: #9A5A32; font-size: .88rem; font-weight: 600; text-align: right; text-decoration: none; }
+        .forgot-link:hover { color: #E76F51; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -61,6 +63,8 @@
                                    placeholder="Masukkan password" />
                             <span asp-validation-for="Password" class="text-danger" style="font-size:.85rem"></span>
                         </div>
+
+                        <a asp-action="ForgotPassword" class="forgot-link">Lupa kata sandi?</a>
 
                         <button type="submit" class="btn btn-aksen w-100 py-2 fw-bold">Masuk</button>
 

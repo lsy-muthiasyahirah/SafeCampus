@@ -13,12 +13,8 @@
         <div class="riwayat-heading-side">
             <div class="riwayat-count" aria-label="Jumlah laporan">
                 <span class="riwayat-count-icon" aria-hidden="true">▤</span>
-                <span><strong>@Model.TotalData</strong><small>@(Model.FilterStatus.HasValue ? "hasil ditemukan" : "laporan tercatat")</small></span>
+                <span><strong>@Model.TotalData</strong><small>@(Model.FilterTab != "semua" ? "hasil ditemukan" : "laporan tercatat")</small></span>
             </div>
-            @if (Model.TotalData > 0)
-            {
-                <a asp-action="Buat" class="btn btn-sc riwayat-new-button"><span aria-hidden="true">＋</span> Buat Pengaduan</a>
-            }
         </div>
     </section>
 
@@ -27,20 +23,18 @@
         <div class="riwayat-success" role="status"><span aria-hidden="true">✓</span> @sukses</div>
     }
 
-    <form method="get" class="riwayat-filter">
+    <section class="riwayat-filter">
         <div class="riwayat-filter-label">
             <span class="riwayat-filter-icon" aria-hidden="true">☷</span>
-            <span><strong>Daftar laporan</strong><small>Atur tampilan berdasarkan status</small></span>
+            <span><strong>Semua Laporan Anda</strong><small>Terbaru di atas</small></span>
         </div>
-        <label class="visually-hidden" for="status">Filter status pengaduan</label>
-        <select id="status" name="status" class="form-select" onchange="this.form.submit()">
-            <option value="">Semua status</option>
-            @foreach (var s in Enum.GetValues<StatusLaporan>())
-            {
-                <option value="@s" selected="@(Model.FilterStatus == s)">@s.Label()</option>
-            }
-        </select>
-    </form>
+        <nav class="student-case-tabs riwayat-filter-tabs" aria-label="Filter status laporan">
+            <a class="@(Model.FilterTab == "semua" ? "active" : "")" asp-action="Riwayat" asp-route-tab="semua">Semua (@ViewBag.JumlahSemua)</a>
+            <a class="@(Model.FilterTab == "validasi" ? "active" : "")" asp-action="Riwayat" asp-route-tab="validasi">Validasi (@ViewBag.JumlahValidasi)</a>
+            <a class="@(Model.FilterTab == "proses" ? "active" : "")" asp-action="Riwayat" asp-route-tab="proses">Proses (@ViewBag.JumlahProses)</a>
+            <a class="@(Model.FilterTab == "selesai" ? "active" : "")" asp-action="Riwayat" asp-route-tab="selesai">Selesai (@ViewBag.JumlahSelesai)</a>
+        </nav>
+    </section>
 
     @if (!Model.Items.Any())
     {
@@ -58,12 +52,12 @@
                 <span class="riwayat-art-dot"></span>
             </div>
             <div class="riwayat-empty-copy">
-                <span class="riwayat-empty-kicker">@(Model.FilterStatus.HasValue ? "FILTER LAPORAN" : "LANGKAH PERTAMA")</span>
-                @if (Model.FilterStatus.HasValue)
+                <span class="riwayat-empty-kicker">@(Model.FilterTab != "semua" ? "FILTER LAPORAN" : "LANGKAH PERTAMA")</span>
+                @if (Model.FilterTab != "semua")
                 {
                     <h2>Belum ada laporan dengan status ini</h2>
                     <p>Coba pilih status lain untuk melihat laporanmu.</p>
-                    <a asp-action="Riwayat" class="btn btn-sc-outline">Tampilkan semua laporan</a>
+                    <a asp-action="Riwayat" asp-route-tab="semua" class="btn btn-sc-outline">Tampilkan semua laporan</a>
                 }
                 else
                 {
@@ -72,7 +66,7 @@
                     <a asp-action="Buat" class="btn btn-sc riwayat-empty-button">Buat laporan pertama <span aria-hidden="true">→</span></a>
                 }
             </div>
-            @if (!Model.FilterStatus.HasValue)
+            @if (Model.FilterTab == "semua")
             {
                 <div class="riwayat-privacy-note"><span aria-hidden="true">▣</span> Laporanmu ditangani secara serius dan hanya dapat dilihat oleh admin/Satgas.</div>
             }
@@ -119,7 +113,7 @@
                     @for (var i = 1; i <= Model.TotalHalaman; i++)
                     {
                         <li class="page-item @(i == Model.Halaman ? "active" : "")">
-                            <a class="page-link" asp-action="Riwayat" asp-route-halaman="@i" asp-route-status="@Model.FilterStatus">@i</a>
+                            <a class="page-link" asp-action="Riwayat" asp-route-halaman="@i" asp-route-tab="@Model.FilterTab">@i</a>
                         </li>
                     }
                 </ul>

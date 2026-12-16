@@ -22,7 +22,7 @@ public class HomeController : Controller
         {
             return User.IsInRole("admin")
                 ? RedirectToAction("Index",   "Admin")
-                : RedirectToAction("Riwayat", "Pengaduan");
+                : RedirectToAction("Dashboard", "Pengaduan");
         }
 
         // Tampilkan Landing Page untuk pengunjung yang belum login

@@ -68,6 +68,42 @@ public class AccountController : Controller
         return RedirectSesuaiRole(user.Role);
     }
 
+    [HttpGet]
+    public IActionResult ForgotPassword()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectSesuaiRole();
+
+        return View(new ForgotPasswordViewModel());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var username = model.Username.Trim();
+        var email = model.Email.Trim().ToLowerInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(u =>
+            u.Npm == username && u.Email.ToLower() == email);
+
+        if (user is null)
+        {
+            ModelState.AddModelError(string.Empty,
+                "Username/NPM dan email tidak cocok dengan akun yang terdaftar. Periksa kembali datamu.");
+            return View(model);
+        }
+
+        // Password disimpan sebagai teks biasa oleh sistem saat ini;
+        // simpan dalam format yang sama agar akun tetap dapat login.
+        user.Password = model.NewPassword;
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.";
+        return RedirectToAction(nameof(Login));
+    }
+
     // ============================================================
     //  LOGOUT
     // ============================================================
@@ -156,7 +192,7 @@ public class AccountController : Controller
 
         return isAdmin
             ? RedirectToAction("Index",   "Admin")
-            : RedirectToAction("Riwayat", "Pengaduan");
+            : RedirectToAction("Dashboard", "Pengaduan");
     }
 
     private List<SelectListItem> AmbilOpsiJurusan()

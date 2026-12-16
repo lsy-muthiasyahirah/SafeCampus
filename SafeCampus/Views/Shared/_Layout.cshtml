@@ -313,8 +313,15 @@
 </head>
 
 <body>
+    @{
+        var activeController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var activeAction = ViewContext.RouteData.Values["action"]?.ToString();
+        string Active(string controller, string action) =>
+            string.Equals(activeController, controller, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(activeAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-safecampus px-3 mb-0">
+        <nav class="navbar navbar-expand-lg navbar-safecampus px-3 mb-0">
 
             <div class="container-fluid">
 
@@ -335,46 +342,53 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
+                <div class="navbar-collapse collapse d-lg-flex align-items-center">
 
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <!-- MENU NAVIGASI -->
-                        <ul class="navbar-nav flex-grow-1">
+                        <ul class="navbar-nav flex-grow-1 nav-main-menu">
 
                             @if (User.IsInRole("admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link nav-link-sc"
+                                    <a class="nav-link nav-link-sc @Active("Admin", "Index")"
                                        asp-controller="Admin"
-                                       asp-action="Index">
-                                        ▦ Dashboard Admin
+                                       asp-action="Index" aria-current="@(Active("Admin", "Index") == "active" ? "page" : null)">
+                                        Dashboard Admin
                                     </a>
                                 </li>
 
                                 <li class="nav-item">
-                                    <a class="nav-link nav-link-sc"
+                                    <a class="nav-link nav-link-sc @Active("Admin", "Pengaduan")"
                                        asp-controller="Admin"
-                                       asp-action="Pengaduan">
-                                        📋 Semua Pengaduan
+                                       asp-action="Pengaduan" aria-current="@(Active("Admin", "Pengaduan") == "active" ? "page" : null)">
+                                        Semua Pengaduan
                                     </a>
                                 </li>
                             }
                             else
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link nav-link-sc"
+                                    <a class="nav-link nav-link-sc @Active("Pengaduan", "Dashboard")"
                                        asp-controller="Pengaduan"
-                                       asp-action="Riwayat">
-                                        📄 Riwayat Pengaduan
+                                       asp-action="Dashboard" aria-current="@(Active("Pengaduan", "Dashboard") == "active" ? "page" : null)">
+                                        Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-sc @Active("Pengaduan", "Riwayat")"
+                                       asp-controller="Pengaduan"
+                                       asp-action="Riwayat" aria-current="@(Active("Pengaduan", "Riwayat") == "active" ? "page" : null)">
+                                        Riwayat Pengaduan
                                     </a>
                                 </li>
 
                                 <li class="nav-item">
-                                    <a class="nav-link nav-link-sc"
+                                    <a class="nav-link nav-link-sc @Active("Pengaduan", "Buat")"
                                        asp-controller="Pengaduan"
-                                       asp-action="Buat">
-                                        ✏️ Buat Pengaduan
+                                       asp-action="Buat" aria-current="@(Active("Pengaduan", "Buat") == "active" ? "page" : null)">
+                                        Buat Pengaduan
                                     </a>
                                 </li>
                             }
@@ -391,25 +405,29 @@
                             }
 
                             <!-- INFORMASI AKUN -->
-                            <span class="nav-user-badge">
-
-                                @(User.IsInRole("admin")
-                                    ? "👤 Admin"
-                                    : "🎓 " + User.FindFirst("Npm")?.Value)
-
-                                &nbsp;— @User.Identity.Name
-
-                            </span>
+                            @if (User.IsInRole("admin"))
+                            {
+                                <span class="nav-user-badge">👤 Admin &nbsp;— @User.Identity.Name</span>
+                            }
+                            else
+                            {
+                                <span class="nav-student-identity">
+                                    <span>@User.FindFirst("Npm")?.Value</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>@User.Identity.Name</span>
+                                </span>
+                            }
 
                             <!-- TOMBOL KELUAR -->
                             <form asp-controller="Account"
                                   asp-action="Logout"
                                   method="post"
+                                  id="logoutForm"
                                   class="d-inline">
 
                                 @Html.AntiForgeryToken()
 
-                                <button type="submit" class="btn-logout">
+                                <button type="button" class="btn-logout" data-bs-toggle="modal" data-bs-target="#logoutConfirmModal">
                                     Keluar
                                 </button>
 
@@ -463,6 +481,31 @@
         </div>
 
     </footer>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="modal fade logout-confirm-modal" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="logout-confirm-mark" aria-hidden="true">↗</div>
+                    <div class="modal-header">
+                        <div>
+                            <span class="logout-confirm-kicker">SAFECAMPUS</span>
+                            <h2 class="modal-title" id="logoutConfirmTitle">Keluar dari akun?</h2>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Kamu perlu masuk kembali untuk melihat dan mengelola laporanmu.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="logout-cancel" data-bs-dismiss="modal">Tetap di sini</button>
+                        <button type="submit" form="logoutForm" class="logout-confirm">Ya, keluar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
     <!-- JAVASCRIPT -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

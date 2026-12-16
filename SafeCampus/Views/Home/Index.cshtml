@@ -41,6 +41,9 @@
                         <a class="nav-link landing-nav-link" href="#fitur">Keunggulan</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link landing-nav-link" href="#hak-pelapor">Hak Pelapor</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link landing-nav-link" href="#alur">Alur Laporan</a>
                     </li>
                     <li class="nav-item">
@@ -53,7 +56,7 @@
                         Masuk
                     </a>
                     <a asp-controller="Account" asp-action="Register" class="btn-landing-primary">
-                        Daftar Akun
+                        Buat Laporan
                     </a>
                 </div>
             </div>
@@ -190,6 +193,68 @@
         </div>
     </section>
 
+    <!-- HAK PELAPOR -->
+    <section id="hak-pelapor" class="landing-section reporter-rights-landing">
+        <div class="container">
+            <div class="section-heading-center">
+                <span>Informasi untuk Pelapor</span>
+                <h2>Hakmu dan alur laporan di SafeCampus</h2>
+                <p>Kamu berhak mengetahui cara kerja fitur pelaporan dan mengikuti perkembangan laporanmu.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <article class="feature-card reporter-rights-card">
+                        <div class="feature-icon">✎</div>
+                        <h5>Menyampaikan laporan</h5>
+                        <p>Ceritakan kronologi kejadian melalui formulir. Pilih kategori dan isi informasi yang diminta agar laporan dapat ditinjau.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <article class="feature-card reporter-rights-card">
+                        <div class="feature-icon">⌁</div>
+                        <h5>Menambahkan bukti</h5>
+                        <p>Lampiran bukti bersifat pilihan. Jika tersedia, kamu dapat menambahkan foto atau PDF yang relevan.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <article class="feature-card reporter-rights-card">
+                        <div class="feature-icon">◷</div>
+                        <h5>Memantau laporan</h5>
+                        <p>Periksa riwayat, detail, tanggapan, serta pembaruan status laporan melalui akunmu.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <article class="feature-card reporter-rights-card">
+                        <div class="feature-icon">♙</div>
+                        <h5>Akses laporan terbatas</h5>
+                        <p>Di aplikasi, detail laporan dan bukti hanya bisa dibuka oleh pemilik laporan dan admin.</p>
+                    </article>
+                </div>
+            </div>
+
+            <div class="reporter-status-guide">
+                <div class="reporter-status-heading">
+                    <div><span>PROSES PENANGANAN</span><h3>Kenali status laporanmu</h3></div>
+                    <p>Perkembangan dapat dilihat setelah kamu masuk ke akun SafeCampus.</p>
+                </div>
+                <div class="reporter-status-list">
+                    <div><span class="reporter-status-dot status-waiting"></span><strong>Menunggu Validasi</strong><small>Menunggu pemeriksaan awal.</small></div>
+                    <div><span class="reporter-status-dot status-verified"></span><strong>Valid</strong><small>Laporan lolos validasi.</small></div>
+                    <div><span class="reporter-status-dot status-info"></span><strong>Butuh Informasi</strong><small>Ada informasi tambahan yang diminta.</small></div>
+                    <div><span class="reporter-status-dot status-process"></span><strong>Sedang Diproses</strong><small>Laporan dalam tindak lanjut.</small></div>
+                    <div><span class="reporter-status-dot status-done"></span><strong>Selesai</strong><small>Penanganan laporan selesai.</small></div>
+                    <div><span class="reporter-status-dot status-rejected"></span><strong>Ditolak</strong><small>Laporan tidak dapat dilanjutkan.</small></div>
+                </div>
+            </div>
+
+            <div class="reporter-rights-cta">
+                <p><strong>Perlu mengirim atau mengecek laporan?</strong><br />Masuk ke akun untuk menggunakan fitur pelaporan SafeCampus.</p>
+                <a asp-controller="Account" asp-action="Login" class="btn-landing-primary">Masuk ke SafeCampus <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+    </section>
+
     <!-- ALUR -->
     <section id="alur" class="landing-section">
         <div class="container">
@@ -283,7 +348,6 @@
     <footer class="landing-footer">
         <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span>&copy; 2026 SafeCampus — Sistem Laporan Pengaduan Kampus</span>
-            <span>Masuk sebagai Mahasiswa (NPM) atau Admin Satgas</span>
         </div>
     </footer>
 

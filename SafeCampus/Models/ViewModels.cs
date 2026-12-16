@@ -17,6 +17,30 @@ public class LoginViewModel
     public string Password { get; set; } = string.Empty;
 }
 
+public class ForgotPasswordViewModel
+{
+    [Required(ErrorMessage = "Username / NPM wajib diisi")]
+    [Display(Name = "Username / NPM")]
+    public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Email terdaftar wajib diisi")]
+    [EmailAddress(ErrorMessage = "Format email tidak valid")]
+    [Display(Name = "Email Terdaftar")]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Kata sandi baru wajib diisi")]
+    [MinLength(6, ErrorMessage = "Kata sandi minimal 6 karakter")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Kata Sandi Baru")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Konfirmasi kata sandi wajib diisi")]
+    [DataType(DataType.Password)]
+    [Compare(nameof(NewPassword), ErrorMessage = "Konfirmasi kata sandi tidak sama")]
+    [Display(Name = "Konfirmasi Kata Sandi Baru")]
+    public string ConfirmNewPassword { get; set; } = string.Empty;
+}
+
 // ===== ViewModel Register =====
 public class RegisterViewModel
 {
@@ -111,6 +135,36 @@ public class RiwayatItem
 
 public class RiwayatPengaduanViewModel : PagedResult<RiwayatItem>
 {
+    public string FilterTab { get; set; } = "semua";
+}
+
+public class MahasiswaDashboardViewModel
+{
+    public int JumlahTotal { get; set; }
+    public int JumlahValidasi { get; set; }
+    public int JumlahProses { get; set; }
+    public int JumlahSelesai { get; set; }
+    public string TabAktif { get; set; } = "semua";
+    public List<DashboardLaporanItem> Laporan { get; set; } = new();
+    public DashboardLaporanItem? LaporanTerpilih { get; set; }
+}
+
+public class DashboardLaporanItem
+{
+    public int IdPengaduan { get; set; }
+    public string NamaKategori { get; set; } = string.Empty;
+    public string LokasiKejadian { get; set; } = string.Empty;
+    public DateTime TanggalKejadian { get; set; }
+    public DateTime TanggalPengaduan { get; set; }
+    public string Deskripsi { get; set; } = string.Empty;
+    public StatusLaporan Status { get; set; }
+    public List<DashboardBuktiItem> Bukti { get; set; } = new();
+}
+
+public class DashboardBuktiItem
+{
+    public int IdBukti { get; set; }
+    public string NamaFile { get; set; } = string.Empty;
 }
 
 // ===== ViewModel Dashboard Admin =====

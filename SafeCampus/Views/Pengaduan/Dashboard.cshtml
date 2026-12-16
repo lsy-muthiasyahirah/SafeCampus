@@ -1,0 +1,121 @@
+@model SafeCampus.Models.MahasiswaDashboardViewModel
+@using SafeCampus.Models
+@using System.Globalization
+@{
+    ViewData["Title"] = "Dashboard Mahasiswa";
+    var nama = User.Identity?.Name?.Split(' ').FirstOrDefault() ?? "Mahasiswa";
+    var budaya = CultureInfo.GetCultureInfo("id-ID");
+    string TabUrl(string tab) => Url.Action("Dashboard", "Pengaduan", new { tab }) ?? "#";
+}
+
+<div class="student-dashboard-v2">
+    <section class="student-hero-v2">
+        <div class="student-hero-copy-v2">
+            <span class="student-hero-kicker">PORTAL PERLINDUNGAN MAHASISWA</span>
+            <h1>Hai, @nama. <span>Kamu berhak merasa aman.</span></h1>
+        </div>
+        <div class="student-hero-side-v2">
+            <p>Pantau perkembangan setiap pengaduan atau kirim laporan baru dengan perlindungan identitas.</p>
+            <a asp-action="Buat" class="student-hero-button-v2"><span aria-hidden="true">＋</span> Buat Pengaduan</a>
+        </div>
+    </section>
+
+    <section class="student-case-workspace" aria-label="Laporan dan detail pengaduan">
+        <div class="student-case-list-panel">
+            <div class="student-case-list-heading">
+                <h2>Semua Laporan Anda</h2>
+                <span>Terbaru di atas</span>
+            </div>
+            <nav class="student-case-tabs" aria-label="Filter status laporan">
+                <a class="@(Model.TabAktif == "semua" ? "active" : "")" href="@TabUrl("semua")">Semua (@Model.JumlahTotal)</a>
+                <a class="@(Model.TabAktif == "validasi" ? "active" : "")" href="@TabUrl("validasi")">Validasi (@Model.JumlahValidasi)</a>
+                <a class="@(Model.TabAktif == "proses" ? "active" : "")" href="@TabUrl("proses")">Proses (@Model.JumlahProses)</a>
+                <a class="@(Model.TabAktif == "selesai" ? "active" : "")" href="@TabUrl("selesai")">Selesai (@Model.JumlahSelesai)</a>
+            </nav>
+
+            @if (Model.Laporan.Count == 0)
+            {
+                <div class="student-case-list-empty">
+                    <span aria-hidden="true">▤</span>
+                    <strong>@(Model.JumlahTotal == 0 ? "Belum ada laporan" : "Tidak ada laporan pada status ini")</strong>
+                    <p>@(Model.JumlahTotal == 0 ? "Laporan yang kamu kirim akan tersimpan di sini." : "Pilih tab status lain untuk melihat laporanmu.")</p>
+                    @if (Model.JumlahTotal == 0)
+                    {
+                        <a asp-action="Buat" class="student-case-create-link">Buat laporan pertama →</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="student-case-list-items">
+                    @foreach (var item in Model.Laporan)
+                    {
+                        <a asp-action="Dashboard" asp-route-tab="@Model.TabAktif" asp-route-selectedId="@item.IdPengaduan"
+                           class="student-case-list-item @(Model.LaporanTerpilih?.IdPengaduan == item.IdPengaduan ? "selected" : "")">
+                            <span class="student-case-list-id">SC-@item.IdPengaduan.ToString("D3")</span>
+                            <span class="student-case-list-status status-@item.Status.ToString().ToLowerInvariant()"><i></i>@item.Status.Label()</span>
+                            <strong>@item.NamaKategori</strong>
+                            <span class="student-case-list-meta">@item.LokasiKejadian <span>·</span> @item.TanggalPengaduan.ToString("dd MMM yyyy, HH:mm", budaya)</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="student-case-detail-panel">
+            @if (Model.LaporanTerpilih is DashboardLaporanItem detail)
+            {
+                <div class="student-case-detail-heading">
+                    <div>
+                        <span class="student-case-detail-id">KASUS TERPILIH · SC-@detail.IdPengaduan.ToString("D3")</span>
+                        <h2>@detail.NamaKategori</h2>
+                        <p>Pengaduan kampus · SafeCampus</p>
+                    </div>
+                    <span class="student-case-list-status status-@detail.Status.ToString().ToLowerInvariant()"><i></i>@detail.Status.Label()</span>
+                </div>
+
+                <div class="student-case-facts">
+                    <div><span>Lokasi Kejadian</span><strong><i aria-hidden="true">⌖</i> @detail.LokasiKejadian</strong></div>
+                    <div><span>Waktu Pengaduan</span><strong>@detail.TanggalPengaduan.ToString("dd MMM yyyy, HH:mm", budaya)</strong></div>
+                    <div><span>Unit Penanganan</span><strong>Admin/Satgas SafeCampus</strong></div>
+                </div>
+
+                <div class="student-case-chronology">
+                    <h3>Ringkasan Kronologi</h3>
+                    <p>@detail.Deskripsi</p>
+                </div>
+
+                <div class="student-case-extras">
+                    <div class="student-case-extra-card">
+                        <span class="student-extra-icon" aria-hidden="true">♧</span>
+                        <div><strong>@detail.Bukti.Count Lampiran Bukti</strong><small>@(detail.Bukti.Count == 0 ? "Tidak ada bukti dilampirkan" : "Tersimpan dengan aman")</small></div>
+                        @if (detail.Bukti.Count > 0)
+                        {
+                            <div class="student-evidence-links">
+                                @foreach (var bukti in detail.Bukti)
+                                {
+                                    <a asp-action="Bukti" asp-route-id="@bukti.IdBukti" target="_blank" rel="noopener">@bukti.NamaFile</a>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="student-case-extra-card">
+                        <span class="student-extra-icon student-privacy-icon" aria-hidden="true">♙</span>
+                        <div><strong>Identitas Dilindungi</strong><small>Akses terbatas untuk admin/Satgas</small></div>
+                    </div>
+                </div>
+
+                <a asp-action="Detail" asp-route-id="@detail.IdPengaduan" class="student-case-full-detail">Lihat detail dan riwayat status <span aria-hidden="true">→</span></a>
+            }
+            else
+            {
+                <div class="student-case-detail-empty">
+                    <span aria-hidden="true">♡</span>
+                    <h2>Ruang aman untuk didengar</h2>
+                    <p>Setiap laporan akan ditangani dengan serius dan penuh kepedulian. Kamu tidak harus menghadapinya sendirian.</p>
+                </div>
+            }
+        </div>
+    </section>
+
+</div>
