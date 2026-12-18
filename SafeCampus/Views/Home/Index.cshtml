@@ -19,7 +19,13 @@
     <nav class="navbar navbar-expand-lg landing-nav sticky-top">
         <div class="container">
             <a asp-controller="Home" asp-action="Index" class="landing-brand">
-                <span class="landing-brand-icon">SC</span>
+                <span class="landing-brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 36" focusable="false">
+                        <path d="M16 1.5 29 6v10.2c0 8.6-5.2 14.8-13 18.3C8.2 31 3 24.8 3 16.2V6z" fill="#58A8F5" stroke="#CBA77A" stroke-width="1.4" />
+                        <path d="M16 4.1v27.2c6.3-3.3 10.1-8.7 10.1-15.2V7.4z" fill="#2389E5" />
+                        <path d="M5.4 7.7v8.5c0 6.3 3.6 11.5 9.1 14.8V4.1z" fill="#62B3FA" />
+                    </svg>
+                </span>
                 <span class="landing-brand-text">
                     <strong>SafeCampus</strong>
                     <small>Layanan Pengaduan Kampus</small>
@@ -203,55 +209,65 @@
             </div>
 
             <div class="row g-4">
-                <div class="col-md-6 col-lg-3">
+                <div class="col-md-6 col-lg-4">
                     <article class="feature-card reporter-rights-card">
                         <div class="feature-icon">✎</div>
-                        <h5>Menyampaikan laporan</h5>
-                        <p>Ceritakan kronologi kejadian melalui formulir. Pilih kategori dan isi informasi yang diminta agar laporan dapat ditinjau.</p>
+                        <h5>Mengisi laporan dengan jelas</h5>
+                        <p>Pilih kategori, isi data korban, tanggal dan lokasi kejadian, lalu ceritakan kronologi. Jika kamu adalah korban, pilihan <em>Saya adalah korban</em> akan mengisi nama dan NPM dari akunmu.</p>
                     </article>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-md-6 col-lg-4">
                     <article class="feature-card reporter-rights-card">
                         <div class="feature-icon">⌁</div>
-                        <h5>Menambahkan bukti</h5>
-                        <p>Lampiran bukti bersifat pilihan. Jika tersedia, kamu dapat menambahkan foto atau PDF yang relevan.</p>
+                        <h5>Melampirkan bukti (opsional)</h5>
+                        <p>Jika ada, sertakan foto JPG/JPEG/PNG atau dokumen PDF. Formulir menerima maksimal 5 file, masing-masing berukuran sampai 5 MB.</p>
                     </article>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-md-6 col-lg-4">
+                    <article class="feature-card reporter-rights-card">
+                        <div class="feature-icon">◌</div>
+                        <h5>Laporan dapat ditanggapi</h5>
+                        <p>Di halaman detail laporan, gunakan tombol <em>Balas / Tanggapi</em> untuk mengirim pesan. Admin dan pelapor dapat saling menanggapi; percakapannya tersimpan dan pihak penerima mendapat notifikasi.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-lg-4">
                     <article class="feature-card reporter-rights-card">
                         <div class="feature-icon">◷</div>
-                        <h5>Memantau laporan</h5>
-                        <p>Periksa riwayat, detail, tanggapan, serta pembaruan status laporan melalui akunmu.</p>
+                        <h5>Melihat status dan riwayat</h5>
+                        <p>Buka Dashboard atau Riwayat Pengaduan untuk memilih laporan. Halaman detail menampilkan kronologi, lampiran, riwayat perubahan status, dan tanggapan.</p>
                     </article>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-md-6 col-lg-4">
+                    <article class="feature-card reporter-rights-card">
+                        <div class="feature-icon">♧</div>
+                        <h5>Mendapat notifikasi</h5>
+                        <p>Notifikasi aplikasi dibuat saat admin mengubah status, menambahkan catatan tindak lanjut, atau saat ada tanggapan baru pada laporan.</p>
+                    </article>
+                </div>
+                <div class="col-md-6 col-lg-4">
                     <article class="feature-card reporter-rights-card">
                         <div class="feature-icon">♙</div>
-                        <h5>Akses laporan terbatas</h5>
-                        <p>Di aplikasi, detail laporan dan bukti hanya bisa dibuka oleh pemilik laporan dan admin.</p>
+                        <h5>Akses laporan dibatasi</h5>
+                        <p>Akun mahasiswa hanya dapat membuka laporan miliknya sendiri. Admin dapat membuka laporan untuk proses pemeriksaan dan penanganan.</p>
                     </article>
                 </div>
             </div>
 
             <div class="reporter-status-guide">
                 <div class="reporter-status-heading">
-                    <div><span>PROSES PENANGANAN</span><h3>Kenali status laporanmu</h3></div>
-                    <p>Perkembangan dapat dilihat setelah kamu masuk ke akun SafeCampus.</p>
+                    <div><span>STATUS PENANGANAN</span><h3>Arti status laporan</h3></div>
+                    <p>Status dapat diperbarui admin. Periksa halaman detail untuk melihat riwayat dan keterangan perubahan.</p>
                 </div>
                 <div class="reporter-status-list">
-                    <div><span class="reporter-status-dot status-waiting"></span><strong>Menunggu Validasi</strong><small>Menunggu pemeriksaan awal.</small></div>
-                    <div><span class="reporter-status-dot status-verified"></span><strong>Valid</strong><small>Laporan lolos validasi.</small></div>
-                    <div><span class="reporter-status-dot status-info"></span><strong>Butuh Informasi</strong><small>Ada informasi tambahan yang diminta.</small></div>
-                    <div><span class="reporter-status-dot status-process"></span><strong>Sedang Diproses</strong><small>Laporan dalam tindak lanjut.</small></div>
-                    <div><span class="reporter-status-dot status-done"></span><strong>Selesai</strong><small>Penanganan laporan selesai.</small></div>
-                    <div><span class="reporter-status-dot status-rejected"></span><strong>Ditolak</strong><small>Laporan tidak dapat dilanjutkan.</small></div>
+                    <div><span class="reporter-status-dot status-waiting"></span><strong>Menunggu Validasi</strong><small>Laporan sudah dikirim dan menunggu pemeriksaan admin.</small></div>
+                    <div><span class="reporter-status-dot status-verified"></span><strong>Valid</strong><small>Laporan telah dinyatakan valid untuk ditindaklanjuti.</small></div>
+                    <div><span class="reporter-status-dot status-info"></span><strong>Butuh Informasi Tambahan</strong><small>Admin memerlukan informasi tambahan terkait laporan.</small></div>
+                    <div><span class="reporter-status-dot status-process"></span><strong>Sedang Diproses</strong><small>Laporan sedang ditangani.</small></div>
+                    <div><span class="reporter-status-dot status-done"></span><strong>Selesai</strong><small>Penanganan laporan telah diselesaikan.</small></div>
+                    <div><span class="reporter-status-dot status-rejected"></span><strong>Ditolak</strong><small>Laporan tidak dilanjutkan; lihat catatan yang tersedia di detail.</small></div>
                 </div>
             </div>
 
-            <div class="reporter-rights-cta">
-                <p><strong>Perlu mengirim atau mengecek laporan?</strong><br />Masuk ke akun untuk menggunakan fitur pelaporan SafeCampus.</p>
-                <a asp-controller="Account" asp-action="Login" class="btn-landing-primary">Masuk ke SafeCampus <span aria-hidden="true">→</span></a>
-            </div>
         </div>
     </section>
 
@@ -260,8 +276,8 @@
         <div class="container">
             <div class="section-heading-center">
                 <span>Alur Kerja</span>
-                <h2>4 Langkah Mudah Melaporkan Kejadian</h2>
-                <p>Mulai dari pembuatan akun hingga tindak lanjut penyelesaian laporan oleh tim kampus.</p>
+                <h2>Alur laporan dari awal hingga selesai</h2>
+                <p>Gambaran singkat proses yang dilalui laporan setelah kamu menggunakan SafeCampus.</p>
             </div>
 
             <div class="row g-4">
@@ -269,7 +285,7 @@
                     <div class="step-card">
                         <div class="step-number">1</div>
                         <h5>Daftar / Masuk</h5>
-                        <p>Daftar sebagai mahasiswa memakai NPM dan pilih jurusan, lalu masuk ke akun SafeCampus.</p>
+                        <p>Buat akun mahasiswa menggunakan NPM atau masuk jika sudah memiliki akun.</p>
                     </div>
                 </div>
 
@@ -277,23 +293,23 @@
                     <div class="step-card">
                         <div class="step-number">2</div>
                         <h5>Kirim Pengaduan</h5>
-                        <p>Pilih kategori, isi data korban &amp; kronologi kejadian, serta unggah bukti pendukung.</p>
+                        <p>Kirim formulir pengaduan melalui akunmu. Rincian data dan lampiran dijelaskan di bagian Informasi untuk Pelapor.</p>
                     </div>
                 </div>
 
                 <div class="col-md-6 col-lg-3">
                     <div class="step-card">
                         <div class="step-number">3</div>
-                        <h5>Validasi &amp; Tindak Lanjut</h5>
-                        <p>Tim Satgas/Admin memeriksa kelengkapan laporan dan memperbarui status penanganan.</p>
+                        <h5>Pemeriksaan Laporan</h5>
+                        <p>Admin memeriksa laporan dan memperbarui status sesuai hasil penanganan.</p>
                     </div>
                 </div>
 
                 <div class="col-md-6 col-lg-3">
                     <div class="step-card">
                         <div class="step-number">4</div>
-                        <h5>Pendampingan &amp; Selesai</h5>
-                        <p>Diskusikan tindak lanjut lewat fitur Tanggapan hingga kasus selesai ditangani.</p>
+                        <h5>Pantau Hasil</h5>
+                        <p>Lihat perkembangan melalui Dashboard atau Riwayat Pengaduan hingga status akhir diberikan.</p>
                     </div>
                 </div>
             </div>

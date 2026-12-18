@@ -42,14 +42,16 @@ body.landing-body {
 .landing-brand-icon {
     width: 40px;
     height: 40px;
-    background: #2196F3;
-    color: #FFFFFF;
     border-radius: 11px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
-    font-size: 16px;
+}
+
+.landing-brand-icon svg {
+    display: block;
+    width: 31px;
+    height: 35px;
 }
 
 .landing-brand-text strong {
@@ -171,6 +173,7 @@ body.landing-body {
     border: 1px solid var(--sc-card-border);
     border-radius: 14px;
     padding: 14px 16px;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
 .hero-stat-box strong {
@@ -301,7 +304,7 @@ body.landing-body {
     border-radius: 16px;
     padding: 24px;
     height: 100%;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
 .landing-section-alt .step-card {
@@ -309,9 +312,46 @@ body.landing-body {
 }
 
 .feature-card:hover,
-.category-card:hover {
+.step-card:hover,
+.category-card:hover,
+.hero-stat-box:hover,
+.reporter-status-list > div:hover {
+    background: var(--sc-primary);
+    border-color: var(--sc-primary);
+    color: var(--sc-white);
     transform: translateY(-3px);
-    box-shadow: 0 10px 26px rgba(92, 61, 46, 0.08);
+    box-shadow: 0 10px 26px rgba(92, 61, 46, 0.16);
+}
+
+.feature-card:hover h5,
+.step-card:hover h5,
+.category-card:hover h5,
+.hero-stat-box:hover strong,
+.hero-stat-box:hover span,
+.reporter-status-list > div:hover strong,
+.reporter-status-list > div:hover small {
+    color: #FFF8F0;
+}
+
+.feature-card:hover p,
+.step-card:hover p,
+.category-card:hover p {
+    color: #F3E2D3;
+}
+
+.feature-card:hover .feature-icon,
+.step-card:hover .step-number {
+    background: var(--sc-accent);
+    color: var(--sc-primary-dark);
+}
+
+.hero-stat-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(92, 61, 46, 0.16);
+}
+
+.reporter-status-list > div {
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
 .feature-icon {
@@ -360,7 +400,7 @@ body.landing-body {
 /* Panduan hak dan proses pelapor */
 .reporter-rights-landing { background: linear-gradient(180deg,#FFF9F2 0%,#FFF4E8 100%); scroll-margin-top: 78px; }
 .reporter-rights-landing .section-heading-center { margin-bottom: 30px; }
-.reporter-rights-card { padding: 21px; }
+.reporter-rights-card { min-height: 224px; padding: 21px; }
 .reporter-rights-card .feature-icon { background: #FFF0DC; color: #A85E2D; }
 .reporter-rights-card p { line-height: 1.65; }
 .reporter-status-guide { margin-top: 24px; padding: 23px; border: 1px solid var(--sc-card-border); border-radius: 16px; background: rgba(255,255,255,.82); }
@@ -374,18 +414,15 @@ body.landing-body {
 .reporter-status-list small { grid-column: 2; color: #907B6D; font-size: .7rem; line-height: 1.45; }
 .reporter-status-dot { width: 9px; height: 9px; border-radius: 50%; background: #E4A12F; }
 .reporter-status-dot.status-verified { background: #7D9B69; }.reporter-status-dot.status-info { background: #D88954; }.reporter-status-dot.status-process { background: #5884B0; }.reporter-status-dot.status-done { background: #638B56; }.reporter-status-dot.status-rejected { background: #C96A5C; }
-.reporter-rights-cta { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 18px; padding: 18px 21px; border: 1px solid #EBD8C7; border-radius: 14px; background: #fff; }
-.reporter-rights-cta p { margin: 0; color: var(--sc-muted); font-size: .82rem; line-height: 1.55; }
-.reporter-rights-cta p strong { color: var(--sc-primary); font-size: .9rem; }
-.reporter-rights-cta .btn-landing-primary { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 @media (max-width: 767.98px) {
-    .reporter-status-heading,.reporter-rights-cta { align-items: flex-start; flex-direction: column; }
+    .reporter-status-heading { align-items: flex-start; flex-direction: column; }
     .reporter-status-heading > p { text-align: left; }
     .reporter-status-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 480px) {
     .reporter-status-guide { padding: 16px 13px; }
     .reporter-status-list { grid-template-columns: 1fr; }
+    .reporter-rights-card { min-height: 0; }
 }
 
 /* CTA BANNER */
@@ -410,6 +447,17 @@ body.landing-body {
     color: var(--sc-peach);
     margin: 0;
     max-width: 560px;
+}
+
+/* Tombol CTA tetap kontras saat hover/fokus di atas panel cokelat */
+.cta-box .btn-landing-primary:hover,
+.cta-box .btn-landing-primary:focus-visible,
+.cta-box .btn-landing-primary:active {
+    background: #FFB454;
+    border-color: #FFB454;
+    color: var(--sc-primary-dark);
+    box-shadow: 0 5px 14px rgba(32, 19, 12, .18);
+    transform: translateY(-1px);
 }
 
 /* FOOTER */

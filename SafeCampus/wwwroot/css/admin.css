@@ -48,13 +48,16 @@ body {
 .brand-icon {
     width: 43px;
     height: 43px;
-    background: #2196F3;
-    color: #FFFFFF;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
+}
+
+.brand-icon svg {
+    display: block;
+    width: 32px;
+    height: 36px;
 }
 
 .brand h4 {
