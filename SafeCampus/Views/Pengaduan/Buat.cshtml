@@ -88,7 +88,7 @@
                 <span asp-validation-for="NamaPelaku" class="text-danger"></span>
             </div>
             <div class="col-md-6" id="blokJurusanPelaku" style="display:none;">
-                <label asp-for="JurusanPelaku" class="form-label"></label>
+                <label asp-for="JurusanPelaku" id="labelJurusanPelaku" class="form-label"></label>
                 <select asp-for="JurusanPelaku" asp-items="Model.DaftarJurusan" class="form-select">
                     <option value="">-- Tidak tahu / pilih jurusan --</option>
                 </select>
@@ -129,8 +129,8 @@
 
         <div class="mb-4">
             <label asp-for="Bukti" class="form-label"></label>
-            <input asp-for="Bukti" type="file" class="form-control" multiple accept=".jpg,.jpeg,.png,.pdf" />
-            <div class="form-text">Opsional. Maksimal 5 file, masing-masing 5 MB. Format JPG, PNG, atau PDF.</div>
+            <input asp-for="Bukti" type="file" class="form-control" multiple required accept=".jpg,.jpeg,.png,.pdf" />
+            <div class="form-text">Wajib mengunggah minimal 1 file. Maksimal 5 file, masing-masing 5 MB. Format JPG, PNG, atau PDF.</div>
             <ul id="daftarBukti" class="sc-file-list"></ul>
             <div id="pesanBukti" class="sc-file-error"></div>
             <span asp-validation-for="Bukti" class="text-danger"></span>
@@ -175,6 +175,7 @@
             const blokJurusan = document.getElementById('blokJurusanPelaku');
             const inputNamaPelaku = document.getElementById('NamaPelaku');
             const selectJurusanPelaku = document.getElementById('JurusanPelaku');
+            const labelJurusanPelaku = document.getElementById('labelJurusanPelaku');
             const ketPelaku = document.getElementById('KeteranganPelaku');
 
             function aturFormPelaku() {
@@ -185,6 +186,9 @@
                 }
 
                 const asal = asalPelaku.value;
+                labelJurusanPelaku.textContent = asal === 'Dosen'
+                    ? 'Jurusan (jika mengetahui)'
+                    : 'Jurusan Pelaku (jika mengetahui)';
                 const punyaJurusan = asal === 'Mahasiswa' || asal === 'Dosen';
                 blokJurusan.style.display = punyaJurusan ? '' : 'none';
                 if (!punyaJurusan) {

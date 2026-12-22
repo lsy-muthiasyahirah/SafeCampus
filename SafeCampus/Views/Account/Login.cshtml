@@ -11,10 +11,15 @@
     <title>Login - SafeCampus</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <style>
-        body { background-color: #FFF8F0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
-        .brand { font-size: 2rem; font-weight: 700; color: #5C3D2E; }
-        .sub   { color: #80685B; font-size: .95rem; }
-        .card-custom { border-radius: 18px; border: 1px solid #E9DCD1; }
+        body { background: radial-gradient(ellipse at 50% 15%, #FFF0DC, #FFF8F0 65%); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+        .login-brand { text-align: center; padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid #E9DCD1; }
+        .brand { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.9rem; font-weight: 700; letter-spacing: -.8px; color: #5C3D2E; }
+        .brand:hover { color: #5C3D2E; }
+        .brand-logo { width: 68px; height: 68px; filter: drop-shadow(0 4px 6px #E9B58C66); }
+        .sub   { color: #80685B; font-size: .95rem; margin-top: 7px; }
+        .card-custom { border-radius: 24px; border: 1px solid #E9DCD1; box-shadow: 0 16px 42px #5C3D2E14 !important; }
+        .form-control { border-radius: 10px; padding: 10px 12px; border-color: #E1D4C8; }
+        .btn-aksen { border-radius: 10px; }
         .btn-aksen   { background: #F28C28; color: white; border: none; }
         .btn-aksen:hover { background: #E76F51; color: white; }
         .link-custom { color: #F28C28; font-weight: 600; text-decoration: none; }
@@ -30,11 +35,6 @@
     <div class="row justify-content-center">
         <div class="col-md-5">
 
-            <div class="text-center mb-4">
-                <a asp-controller="Home" asp-action="Index" class="brand text-decoration-none">🛡️ SafeCampus</a>
-                <div class="sub">Sistem Laporan Pengaduan Kampus</div>
-            </div>
-
             @if (TempData["SuccessMessage"] != null)
             {
                 <div class="alert text-center" style="background:#D4EDDA; color:#155724; border-radius:12px; border:none;">
@@ -44,6 +44,12 @@
 
             <div class="card card-custom shadow-sm">
                 <div class="card-body p-4">
+                    <div class="login-brand">
+                        <a asp-controller="Home" asp-action="Index" class="brand text-decoration-none">
+                            <img class="brand-logo" src="~/images/safecampus-logo.svg" alt="" /> SafeCampus
+                        </a>
+                        <div class="sub">Sistem Laporan Pengaduan Kampus</div>
+                    </div>
                     <h3 class="text-center mb-4 text-primer fw-bold">Masuk</h3>
 
                     <form asp-action="Login" method="post">

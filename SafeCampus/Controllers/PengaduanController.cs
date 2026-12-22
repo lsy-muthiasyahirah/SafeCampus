@@ -223,6 +223,9 @@ public class PengaduanController : Controller
         var idUser = AmbilIdUser();
         var files = vm.Bukti?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
 
+        if (files.Count == 0)
+            ModelState.AddModelError(nameof(BuatPengaduanViewModel.Bukti), "Bukti pendukung wajib diunggah.");
+
         foreach (var pesan in await _upload.ValidasiAsync(files))
             ModelState.AddModelError(nameof(BuatPengaduanViewModel.Bukti), pesan);
 
