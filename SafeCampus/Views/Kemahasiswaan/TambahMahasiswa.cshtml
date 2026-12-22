@@ -1,0 +1,73 @@
+﻿@model SafeCampus.Models.TambahMahasiswaViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Tambah Akun Mahasiswa";
+    ViewData["Subtitle"] = "Daftarkan akun mahasiswa baru agar dapat masuk ke SafeCampus menggunakan NPM.";
+}
+
+<div class="container px-0" style="max-width: 720px;">
+    <a asp-controller="Kemahasiswaan" asp-action="Mahasiswa" class="btn btn-sc-outline mb-3">
+        &larr; Kembali ke Daftar Mahasiswa
+    </a>
+
+    <div class="sc-card">
+        <div class="sc-section-title">Formulir Akun Mahasiswa Baru</div>
+
+        <div asp-validation-summary="ModelOnly" class="sc-alert-error"
+             style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+        <form asp-controller="Kemahasiswaan" asp-action="TambahMahasiswa" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="Nama" class="form-label fw-semibold"></label>
+                <input asp-for="Nama" class="form-control" placeholder="Masukkan nama lengkap mahasiswa" autocomplete="off" />
+                <span asp-validation-for="Nama" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Npm" class="form-label fw-semibold"></label>
+                    <input asp-for="Npm" class="form-control" placeholder="Contoh: 2210101001" autocomplete="off" />
+                    <div class="form-text">NPM akan digunakan mahasiswa sebagai username login.</div>
+                    <span asp-validation-for="Npm" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="JurusanId" class="form-label fw-semibold"></label>
+                    <select asp-for="JurusanId" asp-items="Model.JurusanOptions" class="form-select">
+                        <option value="">-- Pilih Jurusan --</option>
+                    </select>
+                    <span asp-validation-for="JurusanId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="contoh@kampus.ac.id" autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="Password" class="form-label fw-semibold"></label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Minimal 6 karakter" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Ulangi password" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-controller="Kemahasiswaan" asp-action="Mahasiswa" class="btn btn-sc-outline">Batal</a>
+                <button type="submit" class="btn btn-sc">Simpan Akun Mahasiswa</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

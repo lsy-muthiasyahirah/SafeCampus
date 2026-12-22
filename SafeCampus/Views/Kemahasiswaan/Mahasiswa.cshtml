@@ -1,0 +1,132 @@
+﻿@model SafeCampus.Models.KelolaMahasiswaViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Kelola Akun Mahasiswa";
+    ViewData["Subtitle"] = "Tambah, cari, dan kelola akun mahasiswa yang dapat mengakses SafeCampus.";
+}
+
+<div class="container-fluid px-0">
+    @if (TempData["Sukses"] is string sukses)
+    {
+        <div class="sc-alert-sukses">
+            <i class="bi bi-check-circle me-1"></i> @sukses
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="sc-alert-error">
+            <i class="bi bi-exclamation-triangle me-1"></i> @error
+        </div>
+    }
+
+    <!-- Header Aksi & Filter -->
+    <div class="sc-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+                <div class="sc-section-title mb-1">Daftar Akun Mahasiswa</div>
+                <small class="text-muted">Total terdaftar: <strong>@Model.Items.Count</strong> mahasiswa</small>
+            </div>
+            <a asp-controller="Kemahasiswaan" asp-action="TambahMahasiswa" class="btn btn-sc">
+                <i class="bi bi-person-plus me-1"></i> Tambah Mahasiswa
+            </a>
+        </div>
+
+        <form method="get" asp-controller="Kemahasiswaan" asp-action="Mahasiswa" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="cari" class="form-label fw-semibold" style="font-size:.85rem;">Cari Nama / NPM / Email</label>
+                <input type="text" id="cari" name="cari" value="@Model.KataKunci"
+                       class="form-control" placeholder="Ketik nama, NPM, atau email..." />
+            </div>
+            <div class="col-md-4">
+                <label for="jurusanId" class="form-label fw-semibold" style="font-size:.85rem;">Filter Jurusan</label>
+                <select id="jurusanId" name="jurusanId" class="form-select">
+                    <option value="">-- Semua Jurusan --</option>
+                    @foreach (var j in Model.DaftarJurusan)
+                    {
+                        <option value="@j.Value" selected="@(Model.FilterJurusanId?.ToString() == j.Value)">@j.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-sc flex-grow-1">Filter</button>
+                @if (!string.IsNullOrWhiteSpace(Model.KataKunci) || Model.FilterJurusanId.HasValue)
+                {
+                    <a asp-controller="Kemahasiswaan" asp-action="Mahasiswa" class="btn btn-sc-outline">Reset</a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabel Mahasiswa -->
+    <div class="sc-card">
+        @if (!Model.Items.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-people" style="font-size:2.4rem; color:#CBA77A;"></i>
+                <h6 class="mt-3 fw-bold" style="color:#5C3D2E;">Belum ada data mahasiswa</h6>
+                <p class="text-muted mb-3" style="font-size:.9rem;">
+                    @(!string.IsNullOrWhiteSpace(Model.KataKunci) || Model.FilterJurusanId.HasValue
+                        ? "Tidak ditemukan mahasiswa yang sesuai dengan pencarian/filter."
+                        : "Tambahkan akun mahasiswa pertama agar mahasiswa bisa masuk menggunakan NPM.")
+                </p>
+                <a asp-controller="Kemahasiswaan" asp-action="TambahMahasiswa" class="btn btn-sc">
+                    + Tambah Mahasiswa
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr style="color:#80685B; font-size:.82rem; text-transform:uppercase;">
+                            <th>NPM</th>
+                            <th>Nama Lengkap</th>
+                            <th>Email</th>
+                            <th>Jurusan</th>
+                            <th class="text-center">Laporan</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold" style="color:#5C3D2E;">@item.Npm</td>
+                                <td class="fw-semibold">@item.Nama</td>
+                                <td class="text-muted" style="font-size:.9rem;">@item.Email</td>
+                                <td>@item.NamaJurusan</td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill" style="background:#FFF0DC; color:#A45B0A;">
+                                        @item.JumlahPengaduan
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    @if (item.JumlahPengaduan > 0)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                                                title="Tidak dapat dihapus karena masih memiliki @item.JumlahPengaduan riwayat pengaduan">
+                                            <i class="bi bi-lock"></i> Terkunci
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Kemahasiswaan" asp-action="HapusMahasiswa"
+                                              asp-route-id="@item.IdUser" method="post" class="d-inline"
+                                              onsubmit="return confirm('Yakin ingin menghapus akun mahasiswa @item.Nama (@item.Npm)?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Hapus
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -325,6 +325,10 @@ namespace SafeCampus.Migrations
                         .HasColumnType("text")
                         .HasColumnName("alasan_penolakan");
 
+                    b.Property<int>("AsalPelaku")
+                        .HasColumnType("int")
+                        .HasColumnName("asal_pelaku");
+
                     b.Property<DateTime?>("BatasWaktuBalasan")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("batas_waktu_balasan");
@@ -358,17 +362,35 @@ namespace SafeCampus.Migrations
                         .HasColumnType("int")
                         .HasColumnName("jenis_penanganan");
 
+                    b.Property<string>("JurusanPelaku")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("jurusan_pelaku");
+
+                    b.Property<string>("KeteranganPelaku")
+                        .HasColumnType("text")
+                        .HasColumnName("keterangan_pelaku");
+
                     b.Property<string>("LokasiKejadian")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)")
                         .HasColumnName("lokasi_kejadian");
 
+                    b.Property<bool>("MengenalPelaku")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("mengenal_pelaku");
+
                     b.Property<string>("NamaKorban")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)")
                         .HasColumnName("nama_korban");
+
+                    b.Property<string>("NamaPelaku")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("nama_pelaku");
 
                     b.Property<string>("NpmKorban")
                         .IsRequired()

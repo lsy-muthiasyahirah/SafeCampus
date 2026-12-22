@@ -40,39 +40,60 @@ public class ForgotPasswordViewModel
     public string ConfirmNewPassword { get; set; } = string.Empty;
 }
 
-// ===== ViewModel Register =====
-public class RegisterViewModel
+// ===== ViewModel Kelola Akun Mahasiswa (Aktor 3: Kemahasiswaan) =====
+public class MahasiswaItem
 {
-    [Required(ErrorMessage = "Nama lengkap harus diisi")]
+    public int IdUser { get; set; }
+    public string Nama { get; set; } = string.Empty;
+    public string Npm { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string NamaJurusan { get; set; } = "-";
+    public int JumlahPengaduan { get; set; }
+}
+
+public class KelolaMahasiswaViewModel
+{
+    public List<MahasiswaItem> Items { get; set; } = new();
+    public string? KataKunci { get; set; }
+    public int? FilterJurusanId { get; set; }
+    public List<SelectListItem> DaftarJurusan { get; set; } = new();
+}
+
+public class TambahMahasiswaViewModel
+{
+    [Required(ErrorMessage = "Nama lengkap wajib diisi")]
+    [MaxLength(100)]
     [Display(Name = "Nama Lengkap")]
     public string Nama { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "NPM harus diisi")]
+    [Required(ErrorMessage = "NPM wajib diisi")]
+    [MaxLength(20)]
     [Display(Name = "NPM")]
     public string Npm { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Email harus diisi")]
+    [Required(ErrorMessage = "Email wajib diisi")]
     [EmailAddress(ErrorMessage = "Format email tidak valid")]
+    [MaxLength(100)]
     [Display(Name = "Email")]
     public string Email { get; set; } = string.Empty;
-
-    [Required(ErrorMessage = "Password harus diisi")]
-    [MinLength(6, ErrorMessage = "Password minimal 6 karakter")]
-    [DataType(DataType.Password)]
-    [Display(Name = "Password")]
-    public string Password { get; set; } = string.Empty;
-
-    [Required(ErrorMessage = "Konfirmasi password harus diisi")]
-    [DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "Password dan konfirmasi tidak cocok")]
-    [Display(Name = "Konfirmasi Password")]
-    public string ConfirmPassword { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Jurusan wajib dipilih")]
     [Display(Name = "Jurusan")]
     public int JurusanId { get; set; }
 
-    public IEnumerable<SelectListItem>? JurusanOptions { get; set; }
+    [Required(ErrorMessage = "Password awal wajib diisi")]
+    [MinLength(6, ErrorMessage = "Password minimal 6 karakter")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Password Awal")]
+    public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Konfirmasi password wajib diisi")]
+    [DataType(DataType.Password)]
+    [Compare(nameof(Password), ErrorMessage = "Password dan konfirmasi tidak cocok")]
+    [Display(Name = "Konfirmasi Password")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+
+    public List<SelectListItem> JurusanOptions { get; set; } = new();
 }
 
 // ===== ViewModel Buat Pengaduan =====
@@ -107,6 +128,26 @@ public class BuatPengaduanViewModel
     [Display(Name = "Lokasi Kejadian")]
     public string LokasiKejadian { get; set; } = string.Empty;
 
+    // ===== Pertanyaan Informasi Pelaku =====
+    [Display(Name = "Apakah korban / pelapor mengenal pelaku?")]
+    public bool MengenalPelaku { get; set; } = false;
+
+    [Required(ErrorMessage = "Status / asal pelaku wajib dipilih")]
+    [Display(Name = "Status / Keterkaitan Pelaku dengan Kampus")]
+    public AsalPelaku AsalPelaku { get; set; } = AsalPelaku.TidakDiketahui;
+
+    [MaxLength(100)]
+    [Display(Name = "Nama Pelaku (jika mengetahui)")]
+    public string? NamaPelaku { get; set; }
+
+    [MaxLength(100)]
+    [Display(Name = "Jurusan Pelaku (jika mengetahui)")]
+    public string? JurusanPelaku { get; set; }
+
+    [MaxLength(1000)]
+    [Display(Name = "Ciri-ciri / Keterangan Tambahan Pelaku (opsional)")]
+    public string? KeteranganPelaku { get; set; }
+
     [Required(ErrorMessage = "Deskripsi wajib diisi")]
     [MinLength(20, ErrorMessage = "Deskripsi minimal 20 karakter")]
     [Display(Name = "Kronologi / Deskripsi")]
@@ -116,6 +157,7 @@ public class BuatPengaduanViewModel
     public List<IFormFile>? Bukti { get; set; }
 
     public List<SelectListItem> DaftarKategori { get; set; } = new();
+    public List<SelectListItem> DaftarJurusan { get; set; } = new();
 }
 
 // ===== ViewModel Riwayat & Dashboard Mahasiswa (Aktor 1) =====

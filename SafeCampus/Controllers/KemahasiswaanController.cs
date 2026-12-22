@@ -541,4 +541,138 @@ public class KemahasiswaanController : Controller
         TempData["Sukses"] = $"Kasus #{pengaduan.IdPengaduan} berhasil diselesaikan dan ditutup.";
         return RedirectToAction("Detail", "Pengaduan", new { id = vm.IdPengaduan });
     }
+
+    // ============================================================
+    //  KELOLA AKUN MAHASISWA (Lihat, Tambah, Hapus — khusus Kemahasiswaan)
+    // ============================================================
+
+    [HttpGet]
+    public async Task<IActionResult> Mahasiswa(string? cari, int? jurusanId)
+    {
+        var query = _db.Users
+            .AsNoTracking()
+            .Where(u => u.Role == RolePengguna.Mahasiswa);
+
+        if (!string.IsNullOrWhiteSpace(cari))
+        {
+            var keyword = cari.Trim().ToLower();
+            query = query.Where(u =>
+                u.Nama.ToLower().Contains(keyword) ||
+                u.Npm.ToLower().Contains(keyword) ||
+                u.Email.ToLower().Contains(keyword));
+        }
+
+        if (jurusanId.HasValue)
+            query = query.Where(u => u.JurusanId == jurusanId.Value);
+
+        var items = await query
+            .OrderBy(u => u.Nama)
+            .Select(u => new MahasiswaItem
+            {
+                IdUser = u.IdUser,
+                Nama = u.Nama,
+                Npm = u.Npm,
+                Email = u.Email,
+                NamaJurusan = u.Jurusan != null ? u.Jurusan.NamaJurusan : "-",
+                JumlahPengaduan = u.Pengaduan.Count
+            })
+            .ToListAsync();
+
+        var vm = new KelolaMahasiswaViewModel
+        {
+            Items = items,
+            KataKunci = cari,
+            FilterJurusanId = jurusanId,
+            DaftarJurusan = await AmbilOpsiJurusanAsync()
+        };
+
+        return View(vm);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> TambahMahasiswa()
+    {
+        var vm = new TambahMahasiswaViewModel
+        {
+            JurusanOptions = await AmbilOpsiJurusanAsync()
+        };
+        return View(vm);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> TambahMahasiswa(TambahMahasiswaViewModel vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            vm.JurusanOptions = await AmbilOpsiJurusanAsync();
+            return View(vm);
+        }
+
+        var npm = vm.Npm.Trim();
+        var email = vm.Email.Trim().ToLowerInvariant();
+
+        if (await _db.Users.AnyAsync(u => u.Npm == npm))
+        {
+            ModelState.AddModelError(nameof(vm.Npm), "NPM tersebut sudah terdaftar.");
+            vm.JurusanOptions = await AmbilOpsiJurusanAsync();
+            return View(vm);
+        }
+
+        if (await _db.Users.AnyAsync(u => u.Email.ToLower() == email))
+        {
+            ModelState.AddModelError(nameof(vm.Email), "Email tersebut sudah terdaftar.");
+            vm.JurusanOptions = await AmbilOpsiJurusanAsync();
+            return View(vm);
+        }
+
+        _db.Users.Add(new User
+        {
+            Nama = vm.Nama.Trim(),
+            Npm = npm,
+            Email = email,
+            Password = vm.Password,
+            Role = RolePengguna.Mahasiswa,
+            JurusanId = vm.JurusanId
+        });
+
+        await _db.SaveChangesAsync();
+
+        TempData["Sukses"] = $"Akun mahasiswa \"{vm.Nama.Trim()}\" (NPM: {npm}) berhasil ditambahkan.";
+        return RedirectToAction(nameof(Mahasiswa));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> HapusMahasiswa(int id)
+    {
+        var mahasiswa = await _db.Users
+            .Include(u => u.Pengaduan)
+            .FirstOrDefaultAsync(u => u.IdUser == id && u.Role == RolePengguna.Mahasiswa);
+
+        if (mahasiswa is null)
+            return NotFound();
+
+        // Lindungi arsip laporan agar pengaduan tidak ikut terhapus karena Cascade Delete
+        if (mahasiswa.Pengaduan.Any())
+        {
+            TempData["Error"] = $"Akun \"{mahasiswa.Nama}\" tidak dapat dihapus karena masih memiliki {mahasiswa.Pengaduan.Count} riwayat pengaduan.";
+            return RedirectToAction(nameof(Mahasiswa));
+        }
+
+        _db.Users.Remove(mahasiswa);
+        await _db.SaveChangesAsync();
+
+        TempData["Sukses"] = $"Akun mahasiswa \"{mahasiswa.Nama}\" berhasil dihapus.";
+        return RedirectToAction(nameof(Mahasiswa));
+    }
+
+    private Task<List<SelectListItem>> AmbilOpsiJurusanAsync()
+        => _db.Jurusan
+            .AsNoTracking()
+            .OrderBy(j => j.NamaJurusan)
+            .Select(j => new SelectListItem
+            {
+                Value = j.Id.ToString(),
+                Text = j.NamaJurusan
+            })
+            .ToListAsync();
 }

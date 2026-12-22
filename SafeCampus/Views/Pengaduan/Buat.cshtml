@@ -1,4 +1,5 @@
 @model SafeCampus.Models.BuatPengaduanViewModel
+@using SafeCampus.Models
 @{
     ViewData["Title"] = "Buat Pengaduan";
 }
@@ -16,7 +17,7 @@
 
     <form asp-action="Buat" method="post" enctype="multipart/form-data" class="sc-card" novalidate>
         <div class="sc-privasi">
-            Identitas pelapor hanya dapat dilihat oleh admin/Satgas yang menangani laporan ini.
+            Identitas pelapor hanya dapat dilihat oleh Verifikator dan Kemahasiswaan yang menangani laporan ini.
         </div>
 
         <div asp-validation-summary="ModelOnly" class="mb-3"></div>
@@ -50,6 +51,59 @@
             </div>
         </div>
 
+        <!-- ===================== INFORMASI PELAKU ===================== -->
+        <div class="sc-section-title mt-4">Informasi pelaku</div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Apakah korban atau pelapor mengenal pelaku?</label>
+            <div class="d-flex flex-wrap gap-4 mt-1">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="MengenalPelaku" id="mengenalYa" value="true" />
+                    <label class="form-check-label" for="mengenalYa">Ya, mengenal pelaku</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="MengenalPelaku" id="mengenalTidak" value="false" />
+                    <label class="form-check-label" for="mengenalTidak">Tidak mengenal pelaku</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AsalPelaku" class="form-label"></label>
+            <select asp-for="AsalPelaku" class="form-select" id="AsalPelaku">
+                @foreach (var asal in Enum.GetValues<AsalPelaku>())
+                {
+                    <option value="@asal">@asal.Label()</option>
+                }
+            </select>
+            <div class="form-text">Pilih "Bukan Bagian dari Kampus" jika pelaku berasal dari luar lingkungan kampus.</div>
+            <span asp-validation-for="AsalPelaku" class="text-danger"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6" id="blokNamaPelaku" style="display:none;">
+                <label asp-for="NamaPelaku" class="form-label"></label>
+                <input asp-for="NamaPelaku" class="form-control" autocomplete="off"
+                       placeholder="Nama lengkap / nama panggilan pelaku" />
+                <span asp-validation-for="NamaPelaku" class="text-danger"></span>
+            </div>
+            <div class="col-md-6" id="blokJurusanPelaku" style="display:none;">
+                <label asp-for="JurusanPelaku" class="form-label"></label>
+                <select asp-for="JurusanPelaku" asp-items="Model.DaftarJurusan" class="form-select">
+                    <option value="">-- Tidak tahu / pilih jurusan --</option>
+                </select>
+                <span asp-validation-for="JurusanPelaku" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="KeteranganPelaku" class="form-label"></label>
+            <textarea asp-for="KeteranganPelaku" id="KeteranganPelaku" rows="2" class="form-control"
+                      placeholder="Contoh: ciri-ciri fisik, angkatan, akun media sosial, jabatan, atau asal instansi jika dari luar kampus"></textarea>
+            <span asp-validation-for="KeteranganPelaku" class="text-danger"></span>
+        </div>
+
+        <!-- ===================== DETAIL KEJADIAN ===================== -->
         <div class="sc-section-title mt-4">Detail kejadian</div>
 
         <div class="row g-3 mb-3">
@@ -112,6 +166,44 @@
                     kunci(false);
                 }
             });
+
+            // --- Interaksi pertanyaan Informasi Pelaku ---
+            const radioYa = document.getElementById('mengenalYa');
+            const radioTidak = document.getElementById('mengenalTidak');
+            const asalPelaku = document.getElementById('AsalPelaku');
+            const blokNama = document.getElementById('blokNamaPelaku');
+            const blokJurusan = document.getElementById('blokJurusanPelaku');
+            const inputNamaPelaku = document.getElementById('NamaPelaku');
+            const selectJurusanPelaku = document.getElementById('JurusanPelaku');
+            const ketPelaku = document.getElementById('KeteranganPelaku');
+
+            function aturFormPelaku() {
+                const kenal = radioYa.checked;
+                blokNama.style.display = kenal ? '' : 'none';
+                if (!kenal) {
+                    inputNamaPelaku.value = '';
+                }
+
+                const asal = asalPelaku.value;
+                const punyaJurusan = asal === 'Mahasiswa' || asal === 'Dosen';
+                blokJurusan.style.display = punyaJurusan ? '' : 'none';
+                if (!punyaJurusan) {
+                    selectJurusanPelaku.value = '';
+                }
+
+                if (asal === 'LuarKampus') {
+                    ketPelaku.placeholder = 'Contoh: pihak luar kampus, nama instansi/komunitas, ciri-ciri fisik, atau akun media sosial pelaku';
+                } else if (!kenal) {
+                    ketPelaku.placeholder = 'Contoh: ciri-ciri fisik, pakaian/atribut yang dikenakan, akun media sosial, atau perkiraan angkatan';
+                } else {
+                    ketPelaku.placeholder = 'Contoh: angkatan, kelas, jabatan/unit kerja, atau informasi tambahan lainnya';
+                }
+            }
+
+            radioYa.addEventListener('change', aturFormPelaku);
+            radioTidak.addEventListener('change', aturFormPelaku);
+            asalPelaku.addEventListener('change', aturFormPelaku);
+            aturFormPelaku();
 
             // --- Cek file bukti di sisi browser (server tetap memeriksa ulang) ---
             const input = document.getElementById('Bukti');

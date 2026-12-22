@@ -27,25 +27,45 @@ public enum JenisPenanganan
     Keduanya
 }
 
+// Status / keterkaitan pelaku dengan lingkungan kampus
+public enum AsalPelaku
+{
+    TidakDiketahui,
+    Mahasiswa,
+    Dosen,
+    Tendik,
+    LuarKampus
+}
+
 public static class StatusLaporanExtensions
 {
     public static string Label(this StatusLaporan s) => s switch
     {
         StatusLaporan.MenungguValidasi => "Menunggu Validasi",
-        StatusLaporan.Valid            => "Valid",
-        StatusLaporan.ButuhInformasi   => "Butuh Informasi Tambahan",
-        StatusLaporan.Diproses         => "Sedang Diproses",
-        StatusLaporan.Selesai          => "Selesai",
-        StatusLaporan.Ditolak          => "Ditolak",
-        _                              => s.ToString()
+        StatusLaporan.Valid => "Valid",
+        StatusLaporan.ButuhInformasi => "Butuh Informasi Tambahan",
+        StatusLaporan.Diproses => "Sedang Diproses",
+        StatusLaporan.Selesai => "Selesai",
+        StatusLaporan.Ditolak => "Ditolak",
+        _ => s.ToString()
     };
 
     public static string Label(this JenisPenanganan j) => j switch
     {
         JenisPenanganan.Pendampingan => "Pendampingan (Psikologis / Akademik / Keamanan)",
         JenisPenanganan.TindakLanjut => "Tindak Lanjut / Investigasi",
-        JenisPenanganan.Keduanya     => "Pendampingan & Tindak Lanjut",
-        _                            => j.ToString()
+        JenisPenanganan.Keduanya => "Pendampingan & Tindak Lanjut",
+        _ => j.ToString()
+    };
+
+    public static string Label(this AsalPelaku a) => a switch
+    {
+        AsalPelaku.Mahasiswa => "Mahasiswa Kampus",
+        AsalPelaku.Dosen => "Dosen",
+        AsalPelaku.Tendik => "Staf / Tenaga Kependidikan",
+        AsalPelaku.LuarKampus => "Bukan Bagian dari Kampus (Pihak Eksternal)",
+        AsalPelaku.TidakDiketahui => "Tidak Diketahui",
+        _ => a.ToString()
     };
 
     // Dipakai di view untuk memilih warna badge (lihat safecampus.css)
@@ -56,11 +76,11 @@ public static class StatusLaporanExtensions
     public static string AdminCssClass(this StatusLaporan s) => s switch
     {
         StatusLaporan.MenungguValidasi => "status waiting",
-        StatusLaporan.ButuhInformasi   => "status info",
-        StatusLaporan.Valid            => "status valid",
-        StatusLaporan.Diproses         => "status process",
-        StatusLaporan.Selesai          => "status completed",
-        StatusLaporan.Ditolak          => "status rejected",
-        _                              => "status waiting"
+        StatusLaporan.ButuhInformasi => "status info",
+        StatusLaporan.Valid => "status valid",
+        StatusLaporan.Diproses => "status process",
+        StatusLaporan.Selesai => "status completed",
+        StatusLaporan.Ditolak => "status rejected",
+        _ => "status waiting"
     };
 }

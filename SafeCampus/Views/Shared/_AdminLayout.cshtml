@@ -115,6 +115,13 @@
                        class="menu-link @(activeController == "Kemahasiswaan" && activeAction == "Rujukan" ? "active" : "")">
                         <span>↗</span> Data Rujukan
                     </a>
+
+                    <p class="menu-label mt-3">MANAJEMEN AKUN</p>
+
+                    <a asp-controller="Kemahasiswaan" asp-action="Mahasiswa"
+                       class="menu-link @(activeController == "Kemahasiswaan" && (activeAction == "Mahasiswa" || activeAction == "TambahMahasiswa") ? "active" : "")">
+                        <span>👤</span> Kelola Mahasiswa
+                    </a>
                 }
 
             </div>

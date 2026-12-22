@@ -30,6 +30,22 @@ public class Pengaduan : EntitasLaporan
     [Column("tanggal_kejadian", TypeName = "date")]
     public DateTime TanggalKejadian { get; set; }
 
+    // ===== Informasi Pelaku =====
+    [Column("mengenal_pelaku")]
+    public bool MengenalPelaku { get; set; } = false;
+
+    [Column("asal_pelaku")]
+    public AsalPelaku AsalPelaku { get; set; } = AsalPelaku.TidakDiketahui;
+
+    [Column("nama_pelaku"), MaxLength(100)]
+    public string? NamaPelaku { get; set; }
+
+    [Column("jurusan_pelaku"), MaxLength(100)]
+    public string? JurusanPelaku { get; set; }
+
+    [Column("keterangan_pelaku", TypeName = "text")]
+    public string? KeteranganPelaku { get; set; }
+
     // ENCAPSULATION: status tidak bisa diubah sembarangan dari luar class.
     [Column("status")]
     public StatusLaporan Status { get; private set; } = StatusLaporan.MenungguValidasi;

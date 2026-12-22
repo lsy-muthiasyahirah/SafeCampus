@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SafeCampus.Models;
 using System.Security.Claims;
@@ -66,6 +65,10 @@ public class AccountController : Controller
         return RedirectSesuaiRole(user.Role);
     }
 
+    // ============================================================
+    //  LUPA PASSWORD
+    // ============================================================
+
     [HttpGet]
     public IActionResult ForgotPassword()
     {
@@ -112,69 +115,6 @@ public class AccountController : Controller
     }
 
     // ============================================================
-    //  REGISTER (hanya untuk mahasiswa / Aktor 1)
-    // ============================================================
-
-    [HttpGet]
-    public IActionResult Register()
-    {
-        if (User.Identity?.IsAuthenticated == true)
-            return RedirectSesuaiRole();
-
-        var model = new RegisterViewModel
-        {
-            JurusanOptions = AmbilOpsiJurusan()
-        };
-        return View(model);
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model)
-    {
-        if (!ModelState.IsValid)
-        {
-            model.JurusanOptions = AmbilOpsiJurusan();
-            return View(model);
-        }
-
-        bool npmSudahAda = await _context.Users
-            .AnyAsync(u => u.Npm == model.Npm.Trim());
-
-        if (npmSudahAda)
-        {
-            ModelState.AddModelError(nameof(model.Npm), "NPM sudah terdaftar. Silakan login.");
-            model.JurusanOptions = AmbilOpsiJurusan();
-            return View(model);
-        }
-
-        bool emailSudahAda = await _context.Users
-            .AnyAsync(u => u.Email == model.Email.Trim().ToLower());
-
-        if (emailSudahAda)
-        {
-            ModelState.AddModelError(nameof(model.Email), "Email sudah terdaftar.");
-            model.JurusanOptions = AmbilOpsiJurusan();
-            return View(model);
-        }
-
-        var newUser = new User
-        {
-            Nama = model.Nama.Trim(),
-            Npm = model.Npm.Trim(),
-            Email = model.Email.Trim().ToLower(),
-            Password = model.Password,
-            Role = RolePengguna.Mahasiswa,
-            JurusanId = model.JurusanId
-        };
-
-        _context.Users.Add(newUser);
-        await _context.SaveChangesAsync();
-
-        TempData["SuccessMessage"] = "Pendaftaran berhasil! Silakan login dengan NPM Anda.";
-        return RedirectToAction(nameof(Login));
-    }
-
-    // ============================================================
     //  Helpers — Redirect 3 Aktor
     // ============================================================
 
@@ -189,14 +129,4 @@ public class AccountController : Controller
             _ => RedirectToAction("Dashboard", "Pengaduan")
         };
     }
-
-    private List<SelectListItem> AmbilOpsiJurusan()
-        => _context.Jurusan
-            .OrderBy(j => j.NamaJurusan)
-            .Select(j => new SelectListItem
-            {
-                Value = j.Id.ToString(),
-                Text = j.NamaJurusan
-            })
-            .ToList();
 }

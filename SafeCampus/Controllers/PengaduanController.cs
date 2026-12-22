@@ -240,6 +240,16 @@ public class PengaduanController : Controller
         {
             bukti = await _upload.SimpanAsync(files);
 
+            // Bersihkan data pelaku sesuai pilihan pelapor
+            var namaPelaku = vm.MengenalPelaku && !string.IsNullOrWhiteSpace(vm.NamaPelaku)
+                ? vm.NamaPelaku.Trim()
+                : null;
+
+            var jurusanPelaku = vm.AsalPelaku is AsalPelaku.Mahasiswa or AsalPelaku.Dosen
+                                && !string.IsNullOrWhiteSpace(vm.JurusanPelaku)
+                ? vm.JurusanPelaku.Trim()
+                : null;
+
             var pengaduan = new Pengaduan
             {
                 IdPelapor = idUser,
@@ -249,6 +259,11 @@ public class PengaduanController : Controller
                 TanggalKejadian = vm.TanggalKejadian!.Value.Date,
                 TanggalPengaduan = DateTime.Now,
                 LokasiKejadian = vm.LokasiKejadian.Trim(),
+                MengenalPelaku = vm.MengenalPelaku,
+                AsalPelaku = vm.AsalPelaku,
+                NamaPelaku = namaPelaku,
+                JurusanPelaku = jurusanPelaku,
+                KeteranganPelaku = string.IsNullOrWhiteSpace(vm.KeteranganPelaku) ? null : vm.KeteranganPelaku.Trim(),
                 Deskripsi = vm.Deskripsi.Trim(),
                 DaftarBukti = bukti
             };
@@ -392,7 +407,6 @@ public class PengaduanController : Controller
 
         vm.Konteks = konteks;
 
-        // Lampiran bukti tambahan hanya untuk pelapor
         var files = IsMahasiswa
             ? vm.BuktiTambahan?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>()
             : new List<IFormFile>();
@@ -438,7 +452,6 @@ public class PengaduanController : Controller
             {
                 if (pengaduan.Status == StatusLaporan.ButuhInformasi)
                 {
-                    // Pelapor sudah melengkapi -> kembali ke antrean verifikasi (MenungguValidasi)
                     pengaduan.UbahStatus(StatusLaporan.MenungguValidasi);
                     pengaduan.BatasWaktuBalasan = null;
 
@@ -541,7 +554,6 @@ public class PengaduanController : Controller
         }
     }
 
-    // Kirim ke petugas tertentu bila diketahui; kalau tidak, ke semua user dengan role tersebut
     private async Task NotifikasiKeUserAsync(int? idUser, string roleCadangan, int idPengaduan, string pesan, DateTime waktu)
     {
         if (idUser.HasValue)
@@ -572,6 +584,16 @@ public class PengaduanController : Controller
             {
                 Value = k.IdKategori.ToString(),
                 Text = k.NamaKategori
+            })
+            .ToListAsync();
+
+        vm.DaftarJurusan = await _db.Jurusan
+            .AsNoTracking()
+            .OrderBy(j => j.NamaJurusan)
+            .Select(j => new SelectListItem
+            {
+                Value = j.NamaJurusan,
+                Text = j.NamaJurusan
             })
             .ToListAsync();
     }
