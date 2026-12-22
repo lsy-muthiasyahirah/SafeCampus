@@ -12,7 +12,7 @@ public class User
     [Column("nama"), MaxLength(100), Required]
     public string Nama { get; set; } = string.Empty;
 
-    // NPM dipakai sebagai username login mahasiswa
+    // NPM (untuk mahasiswa) atau username petugas (untuk verifikator & kemahasiswaan)
     [Column("npm"), MaxLength(20)]
     public string Npm { get; set; } = string.Empty;
 
@@ -22,17 +22,30 @@ public class User
     [Column("password"), MaxLength(255), Required]
     public string Password { get; set; } = string.Empty;
 
-    // "mahasiswa" atau "admin"
+    // "mahasiswa", "verifikator", atau "kemahasiswaan"
     [Column("role"), MaxLength(20)]
-    public string Role { get; set; } = "mahasiswa";
+    public string Role { get; set; } = RolePengguna.Mahasiswa;
 
-    // FK ke Jurusan (nullable — admin tidak perlu jurusan)
+    // FK ke Jurusan (nullable — verifikator & kemahasiswaan tidak perlu jurusan)
     [Column("jurusan_id")]
     public int? JurusanId { get; set; }
 
     [ForeignKey(nameof(JurusanId))]
     public Jurusan? Jurusan { get; set; }
 
-    // Navigasi balik
+    // Navigasi balik khusus pengaduan yang dilaporkan oleh user ini
     public List<Pengaduan> Pengaduan { get; set; } = new();
+
+    // Helper role (tidak dipetakan ke kolom DB)
+    [NotMapped]
+    public bool IsMahasiswa => Role.Equals(RolePengguna.Mahasiswa, StringComparison.OrdinalIgnoreCase);
+
+    [NotMapped]
+    public bool IsVerifikator => Role.Equals(RolePengguna.Verifikator, StringComparison.OrdinalIgnoreCase);
+
+    [NotMapped]
+    public bool IsKemahasiswaan => Role.Equals(RolePengguna.Kemahasiswaan, StringComparison.OrdinalIgnoreCase);
+
+    [NotMapped]
+    public bool IsPetugas => IsVerifikator || IsKemahasiswaan;
 }

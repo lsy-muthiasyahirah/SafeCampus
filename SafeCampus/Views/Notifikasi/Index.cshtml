@@ -4,6 +4,7 @@
 
 @{
     ViewData["Title"] = "Notifikasi";
+    Layout = User.IsInRole("mahasiswa") ? "_Layout" : "_AdminLayout";
 
     var daftarNotifikasi = ViewBag.NotifikasiList as IEnumerable<Notifikasi>
         ?? Enumerable.Empty<Notifikasi>();

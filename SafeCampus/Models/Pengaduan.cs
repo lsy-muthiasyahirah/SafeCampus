@@ -34,26 +34,104 @@ public class Pengaduan : EntitasLaporan
     [Column("status")]
     public StatusLaporan Status { get; private set; } = StatusLaporan.MenungguValidasi;
 
-    // Diisi saat admin meminta info tambahan
+    // ===== Kolom Aktor 2: Verifikator =====
+    [Column("id_verifikator")]
+    public int? IdVerifikator { get; set; }
+
+    [ForeignKey(nameof(IdVerifikator))]
+    public User? Verifikator { get; set; }
+
+    [Column("catatan_verifikator", TypeName = "text")]
+    public string? CatatanVerifikator { get; set; }
+
+    [Column("alasan_penolakan", TypeName = "text")]
+    public string? AlasanPenolakan { get; set; }
+
     [Column("batas_waktu_balasan")]
     public DateTime? BatasWaktuBalasan { get; set; }
 
+    [Column("tanggal_verifikasi")]
+    public DateTime? TanggalVerifikasi { get; set; }
+
+    // ===== Kolom Aktor 3: Kemahasiswaan (Tindak Lanjut & Pendampingan) =====
+    [Column("id_kemahasiswaan")]
+    public int? IdKemahasiswaan { get; set; }
+
+    [ForeignKey(nameof(IdKemahasiswaan))]
+    public User? Kemahasiswaan { get; set; }
+
+    [Column("jenis_penanganan")]
+    public JenisPenanganan? JenisPenanganan { get; set; }
+
+    [Column("ringkasan_penyelesaian", TypeName = "text")]
+    public string? RingkasanPenyelesaian { get; set; }
+
+    [Column("tanggal_selesai")]
+    public DateTime? TanggalSelesai { get; set; }
+
     // Navigasi
     public List<BuktiPengaduan> DaftarBukti { get; set; } = new();
-    public List<Tanggapan>      DaftarTanggapan { get; set; } = new();
-    public List<RiwayatStatus>  DaftarRiwayat   { get; set; } = new();
-    public List<Notifikasi>     DaftarNotifikasi { get; set; } = new();
+    public List<Tanggapan> DaftarTanggapan { get; set; } = new();
+    public List<RiwayatStatus> DaftarRiwayat { get; set; } = new();
+    public List<Notifikasi> DaftarNotifikasi { get; set; } = new();
     public List<CatatanTindakLanjut> DaftarCatatanTindakLanjut { get; set; } = new();
     public List<Rujukan> DaftarRujukan { get; set; } = new();
     public List<CatatanPendampingan> DaftarCatatanPendampingan { get; set; } = new();
 
-    // Perubahan status dipusatkan di sini.
+    // ===== Method Domain (State Machine) =====
     public void UbahStatus(StatusLaporan statusBaru) => Status = statusBaru;
+
+    // Aktor 2: Verifikasi (Valid / ButuhInformasi / Ditolak)
+    public void TetapkanHasilVerifikasi(
+        int idVerifikator,
+        StatusLaporan statusBaru,
+        string? catatanVerifikator = null,
+        string? alasanPenolakan = null,
+        DateTime? batasWaktuBalasan = null)
+    {
+        IdVerifikator = idVerifikator;
+        Status = statusBaru;
+        TanggalVerifikasi = DateTime.Now;
+        CatatanVerifikator = catatanVerifikator;
+        AlasanPenolakan = statusBaru == StatusLaporan.Ditolak ? alasanPenolakan : null;
+        BatasWaktuBalasan = statusBaru == StatusLaporan.ButuhInformasi ? batasWaktuBalasan : null;
+    }
+
+    // Aktor 3: Asesmen & Klaim Penanganan (Valid -> Diproses)
+    public void MulaiDitangani(int idKemahasiswaan, JenisPenanganan jenisPenanganan)
+    {
+        IdKemahasiswaan = idKemahasiswaan;
+        JenisPenanganan = jenisPenanganan;
+        Status = StatusLaporan.Diproses;
+    }
+
+    // Aktor 3: Penyelesaian & Penutupan Kasus (Diproses -> Selesai)
+    public void SelesaikanKasus(string ringkasanPenyelesaian)
+    {
+        RingkasanPenyelesaian = ringkasanPenyelesaian;
+        TanggalSelesai = DateTime.Now;
+        Status = StatusLaporan.Selesai;
+    }
 
     public bool DimilikiOleh(int idUser) => IdPelapor == idUser;
 
-    // Aturan akses: pemilik laporan atau admin.
+    // Overload lama tetap dipertahankan untuk kompatibilitas
     public bool BisaDilihatOleh(int idUser, bool isAdmin) => isAdmin || DimilikiOleh(idUser);
+
+    // Aturan akses 3 Aktor:
+    // - Mahasiswa: hanya milik sendiri
+    // - Verifikator: semua laporan
+    // - Kemahasiswaan: hanya laporan yang sudah lolos verifikasi (Valid, Diproses, Selesai)
+    public bool BisaDilihatOleh(int idUser, string role)
+    {
+        if (role.Equals(RolePengguna.Verifikator, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (role.Equals(RolePengguna.Kemahasiswaan, StringComparison.OrdinalIgnoreCase))
+            return Status is StatusLaporan.Valid or StatusLaporan.Diproses or StatusLaporan.Selesai;
+
+        return DimilikiOleh(idUser);
+    }
 
     public bool SudahKedaluwarsa()
         => Status == StatusLaporan.ButuhInformasi

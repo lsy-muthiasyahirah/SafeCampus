@@ -349,22 +349,16 @@
                         <!-- MENU NAVIGASI -->
                         <ul class="navbar-nav flex-grow-1 nav-main-menu">
 
-                            @if (User.IsInRole("admin"))
+                            @if (User.IsInRole("verifikator"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link nav-link-sc @Active("Admin", "Index")"
-                                       asp-controller="Admin"
-                                       asp-action="Index" aria-current="@(Active("Admin", "Index") == "active" ? "page" : null)">
-                                        Dashboard Admin
-                                    </a>
+                                    <a class="nav-link nav-link-sc" asp-controller="Verifikator" asp-action="Index">Dashboard Verifikator</a>
                                 </li>
-
+                            }
+                            else if (User.IsInRole("kemahasiswaan"))
+                            {
                                 <li class="nav-item">
-                                    <a class="nav-link nav-link-sc @Active("Admin", "Pengaduan")"
-                                       asp-controller="Admin"
-                                       asp-action="Pengaduan" aria-current="@(Active("Admin", "Pengaduan") == "active" ? "page" : null)">
-                                        Semua Pengaduan
-                                    </a>
+                                    <a class="nav-link nav-link-sc" asp-controller="Kemahasiswaan" asp-action="Index">Dashboard Kemahasiswaan</a>
                                 </li>
                             }
                             else
@@ -399,15 +393,15 @@
                         <div class="d-flex align-items-center gap-2 navbar-user-area">
 
                             @* NOTIFIKASI KHUSUS MAHASISWA *@
-                            @if (!User.IsInRole("admin"))
+                            @if (User.IsInRole("mahasiswa"))
                             {
                                 @await Component.InvokeAsync("Notifikasi")
                             }
 
                             <!-- INFORMASI AKUN -->
-                            @if (User.IsInRole("admin"))
+                            @if (!User.IsInRole("mahasiswa"))
                             {
-                                <span class="nav-user-badge">👤 Admin &nbsp;— @User.Identity.Name</span>
+                                <span class="nav-user-badge">👤 @(User.IsInRole("verifikator") ? "Verifikator" : "Kemahasiswaan") &nbsp;— @User.Identity.Name</span>
                             }
                             else
                             {

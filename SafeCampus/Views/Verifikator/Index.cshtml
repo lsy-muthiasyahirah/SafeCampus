@@ -3,14 +3,14 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Dashboard";
-    ViewData["Subtitle"] = "Selamat datang di panel administrasi SafeCampus.";
+    ViewData["Subtitle"] = "Pantau laporan masuk dan tentukan keputusan verifikasi bukti.";
 }
 
 <div class="welcome-box">
     <div>
-        <h4>Selamat Datang, @(User.Identity?.Name ?? "Admin")!</h4>
+        <h4>Selamat Datang, @(User.Identity?.Name ?? "Verifikator")!</h4>
         <p>
-            Pantau dan kelola seluruh pengaduan di lingkungan kampus.
+            Periksa bukti setiap laporan, lalu tetapkan: <strong>Valid</strong> (diteruskan ke Kemahasiswaan), <strong>Butuh Informasi</strong>, atau <strong>Ditolak</strong>.
         </p>
     </div>
     <div class="welcome-icon">♡</div>
@@ -60,7 +60,7 @@
             <p>Daftar laporan yang masuk ke SafeCampus</p>
         </div>
 
-        <a asp-controller="Admin" asp-action="Pengaduan" class="btn-view">
+        <a asp-controller="Verifikator" asp-action="Pengaduan" class="btn-view">
             Lihat Semua
         </a>
     </div>

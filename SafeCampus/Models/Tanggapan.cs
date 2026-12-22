@@ -21,9 +21,13 @@ public class Tanggapan
     [ForeignKey(nameof(IdUser))]
     public User? User { get; set; }
 
-    // "mahasiswa" atau "admin" — untuk tampilan label pengirim
+    // "mahasiswa", "verifikator", atau "satgas" — untuk tampilan label pengirim
     [Column("pengirim"), MaxLength(20)]
     public string Pengirim { get; set; } = string.Empty;
+
+    // "Verifikasi" (saat ButuhInformasi) atau "Pendampingan" (Ruang Pendampingan Satgas)
+    [Column("konteks"), MaxLength(30)]
+    public string Konteks { get; set; } = "Verifikasi";
 
     [Column("isi_tanggapan", TypeName = "text"), Required]
     public string IsiTanggapan { get; set; } = string.Empty;

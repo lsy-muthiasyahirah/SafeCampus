@@ -8,42 +8,61 @@ using System.Security.Claims;
 
 namespace SafeCampus.Controllers;
 
+/// <summary>
+/// Controller bersama untuk 3 aktor:
+///  - Aktor 1 (mahasiswa)     : dashboard, riwayat, buat laporan, balas permintaan informasi / pendampingan
+///  - Aktor 2 (verifikator)   : membuka detail laporan & berdialog saat verifikasi
+///  - Aktor 3 (kemahasiswaan) : membuka detail kasus valid & berdialog di ruang pendampingan
+/// Aksi keputusan (verifikasi, klaim, penutupan) ada di VerifikatorController / KemahasiswaanController.
+/// </summary>
 [Authorize]
 public class PengaduanController : Controller
 {
     private const int UkuranHalaman = 8;
 
-    private readonly ApplicationDbContext  _db;
-    private readonly IFileUploadService    _upload;
-    private readonly IWebHostEnvironment   _env;
+    private readonly ApplicationDbContext _db;
+    private readonly IFileUploadService _upload;
     private readonly ILogger<PengaduanController> _logger;
 
     public PengaduanController(
         ApplicationDbContext db,
         IFileUploadService upload,
-        IWebHostEnvironment env,
         ILogger<PengaduanController> logger)
     {
-        _db     = db;
+        _db = db;
         _upload = upload;
-        _env    = env;
         _logger = logger;
     }
 
-    // Ambil IdUser dari claim cookie
+    // ============================================================
+    //  Helper identitas & role
+    // ============================================================
+
     private int AmbilIdUser()
     {
         var klaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         return int.TryParse(klaim, out var id) ? id : 0;
     }
 
-    private bool IsAdmin => User.IsInRole("admin");
+    private string RoleAktif => (User.FindFirstValue(ClaimTypes.Role) ?? string.Empty).ToLowerInvariant();
+    private bool IsMahasiswa => RoleAktif == RolePengguna.Mahasiswa;
+    private bool IsVerifikator => RoleAktif == RolePengguna.Verifikator;
+    private bool IsKemahasiswaan => RoleAktif == RolePengguna.Kemahasiswaan;
+
+    private IActionResult RedirectPetugas()
+        => IsVerifikator
+            ? RedirectToAction("Index", "Verifikator")
+            : RedirectToAction("Index", "Kemahasiswaan");
+
+    // ============================================================
+    //  DASHBOARD MAHASISWA (Aktor 1)
+    // ============================================================
 
     [HttpGet]
     public async Task<IActionResult> Dashboard(string? tab = "semua", int? selectedId = null)
     {
-        if (IsAdmin)
-            return RedirectToAction("Index", "Admin");
+        if (!IsMahasiswa)
+            return RedirectPetugas();
 
         var idUser = AmbilIdUser();
         var semua = await _db.Pengaduan
@@ -101,37 +120,28 @@ public class PengaduanController : Controller
         ViewBag.NotifikasiBelumDibaca = await _db.Notifikasi.AsNoTracking()
             .CountAsync(n => n.IdUser == idUser && !n.SudahDibaca);
 
+        // Laporan yang menunggu balasan mahasiswa (status ButuhInformasi)
+        ViewBag.PerluDilengkapi = await _db.Pengaduan.AsNoTracking()
+            .CountAsync(p => p.IdPelapor == idUser && p.Status == StatusLaporan.ButuhInformasi);
+
         return View(vm);
     }
 
-    // ============================================================
-    //  INDEX — Arahkan ke Dashboard Admin baru / Riwayat Mahasiswa
-    // ============================================================
-
     [HttpGet]
     public IActionResult Index(StatusLaporan? status, int halaman = 1)
-    {
-        if (!IsAdmin)
-            return RedirectToAction(nameof(Dashboard));
-
-        if (status.HasValue || halaman > 1)
-            return RedirectToAction("Pengaduan", "Admin", new { status, halaman });
-
-        return RedirectToAction("Index", "Admin");
-    }
+        => IsMahasiswa ? RedirectToAction(nameof(Dashboard)) : RedirectPetugas();
 
     // ============================================================
-    //  RIWAYAT — daftar pengaduan milik mahasiswa yang login
+    //  RIWAYAT MAHASISWA
     // ============================================================
 
     [HttpGet]
     public async Task<IActionResult> Riwayat(string? tab = null, StatusLaporan? status = null, int halaman = 1)
     {
-        var idUser = AmbilIdUser();
+        if (!IsMahasiswa)
+            return RedirectPetugas();
 
-        // Admin dialihkan ke Daftar Pengaduan Admin
-        if (IsAdmin)
-            return RedirectToAction("Pengaduan", "Admin");
+        var idUser = AmbilIdUser();
 
         tab ??= status switch
         {
@@ -159,9 +169,9 @@ public class PengaduanController : Controller
             _ => query
         };
 
-        var total        = await query.CountAsync();
+        var total = await query.CountAsync();
         var totalHalaman = Math.Max(1, (int)Math.Ceiling(total / (double)UkuranHalaman));
-        halaman          = Math.Clamp(halaman, 1, totalHalaman);
+        halaman = Math.Clamp(halaman, 1, totalHalaman);
 
         var items = await query
             .OrderByDescending(p => p.TanggalPengaduan)
@@ -169,35 +179,35 @@ public class PengaduanController : Controller
             .Take(UkuranHalaman)
             .Select(p => new RiwayatItem
             {
-                IdPengaduan      = p.IdPengaduan,
-                NamaKategori     = p.Kategori != null ? p.Kategori.NamaKategori : "-",
-                LokasiKejadian   = p.LokasiKejadian,
-                TanggalKejadian  = p.TanggalKejadian,
+                IdPengaduan = p.IdPengaduan,
+                NamaKategori = p.Kategori != null ? p.Kategori.NamaKategori : "-",
+                LokasiKejadian = p.LokasiKejadian,
+                TanggalKejadian = p.TanggalKejadian,
                 TanggalPengaduan = p.TanggalPengaduan,
-                Status           = p.Status,
-                JumlahBukti      = p.DaftarBukti.Count
+                Status = p.Status,
+                JumlahBukti = p.DaftarBukti.Count
             })
             .ToListAsync();
 
         return View(new RiwayatPengaduanViewModel
         {
-            Items        = items,
-            FilterTab    = tab,
-            Halaman      = halaman,
+            Items = items,
+            FilterTab = tab,
+            Halaman = halaman,
             TotalHalaman = totalHalaman,
-            TotalData    = total
+            TotalData = total
         });
     }
 
     // ============================================================
-    //  BUAT PENGADUAN
+    //  BUAT PENGADUAN (Aktor 1) -> status MenungguValidasi
     // ============================================================
 
     [HttpGet]
     public async Task<IActionResult> Buat()
     {
-        if (IsAdmin)
-            return RedirectToAction("Index", "Admin");
+        if (!IsMahasiswa)
+            return RedirectPetugas();
 
         var vm = new BuatPengaduanViewModel();
         await IsiDataTampilan(vm, AmbilIdUser());
@@ -207,11 +217,11 @@ public class PengaduanController : Controller
     [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(30_000_000)]
     public async Task<IActionResult> Buat(BuatPengaduanViewModel vm)
     {
-        if (IsAdmin)
-            return RedirectToAction("Index", "Admin");
+        if (!IsMahasiswa)
+            return RedirectPetugas();
 
         var idUser = AmbilIdUser();
-        var files  = vm.Bukti?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
+        var files = vm.Bukti?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
 
         foreach (var pesan in await _upload.ValidasiAsync(files))
             ModelState.AddModelError(nameof(BuatPengaduanViewModel.Bukti), pesan);
@@ -232,41 +242,30 @@ public class PengaduanController : Controller
 
             var pengaduan = new Pengaduan
             {
-                IdPelapor        = idUser,
-                IdKategori       = vm.IdKategori!.Value,
-                NamaKorban       = vm.NamaKorban.Trim(),
-                NpmKorban        = vm.NpmKorban.Trim(),
-                TanggalKejadian  = vm.TanggalKejadian!.Value.Date,
+                IdPelapor = idUser,
+                IdKategori = vm.IdKategori!.Value,
+                NamaKorban = vm.NamaKorban.Trim(),
+                NpmKorban = vm.NpmKorban.Trim(),
+                TanggalKejadian = vm.TanggalKejadian!.Value.Date,
                 TanggalPengaduan = DateTime.Now,
-                LokasiKejadian   = vm.LokasiKejadian.Trim(),
-                Deskripsi        = vm.Deskripsi.Trim(),
-                DaftarBukti      = bukti
+                LokasiKejadian = vm.LokasiKejadian.Trim(),
+                Deskripsi = vm.Deskripsi.Trim(),
+                DaftarBukti = bukti
             };
 
-            // Catat riwayat status awal
             pengaduan.DaftarRiwayat.Add(new RiwayatStatus
             {
                 StatusSesudahnya = StatusLaporan.MenungguValidasi.ToString(),
-                DiubahOleh       = User.FindFirstValue(ClaimTypes.Name) ?? "Sistem",
-                Keterangan       = "Pengaduan berhasil dikirim dan menunggu penanganan."
+                DiubahOleh = $"{User.FindFirstValue(ClaimTypes.Name) ?? "Pelapor"} (Pelapor)",
+                Keterangan = "Pengaduan berhasil dikirim dan menunggu verifikasi bukti."
             });
 
-            var adminIds = await _db.Users
-                .Where(u => u.Role == "admin")
-                .Select(u => u.IdUser)
-                .ToListAsync();
-
-            foreach (var adminId in adminIds)
-            {
-                pengaduan.DaftarNotifikasi.Add(new Notifikasi
-                {
-                    IdUser = adminId,
-                    Pesan = "Pengaduan baru telah dikirim oleh mahasiswa.",
-                    TanggalNotifikasi = pengaduan.TanggalPengaduan
-                });
-            }
-
             _db.Pengaduan.Add(pengaduan);
+            await _db.SaveChangesAsync();
+
+            // Notifikasi ke seluruh Verifikator (Aktor 2)
+            await NotifikasiKeRoleAsync(RolePengguna.Verifikator, pengaduan.IdPengaduan,
+                $"Pengaduan baru #{pengaduan.IdPengaduan} masuk dan menunggu verifikasi bukti.", pengaduan.TanggalPengaduan);
             await _db.SaveChangesAsync();
 
             TempData["PengaduanBaruBerhasil"] = true;
@@ -283,7 +282,7 @@ public class PengaduanController : Controller
     }
 
     // ============================================================
-    //  DETAIL PENGADUAN
+    //  DETAIL PENGADUAN (dipakai ketiga aktor, tampilan menyesuaikan role)
     // ============================================================
 
     [HttpGet]
@@ -295,6 +294,8 @@ public class PengaduanController : Controller
             .AsNoTracking()
             .Include(p => p.Kategori)
             .Include(p => p.Pelapor)
+            .Include(p => p.Verifikator)
+            .Include(p => p.Kemahasiswaan)
             .Include(p => p.DaftarBukti)
             .Include(p => p.DaftarTanggapan)
                 .ThenInclude(t => t.User)
@@ -308,10 +309,9 @@ public class PengaduanController : Controller
             .FirstOrDefaultAsync(p => p.IdPengaduan == id);
 
         // NotFound (bukan Forbid) agar orang lain tidak tahu laporan itu ada
-        if (pengaduan is null || !pengaduan.BisaDilihatOleh(idUser, IsAdmin))
+        if (pengaduan is null || !pengaduan.BisaDilihatOleh(idUser, RoleAktif))
             return NotFound();
 
-        // Tandai notifikasi terkait laporan ini untuk user ini sebagai sudah dibaca
         var notifBelumDibaca = await _db.Notifikasi
             .Where(n => n.IdPengaduan == id && n.IdUser == idUser && !n.SudahDibaca)
             .ToListAsync();
@@ -327,51 +327,28 @@ public class PengaduanController : Controller
     }
 
     // ============================================================
-    //  UBAH STATUS (admin only)
+    //  TANGGAPAN / RUANG PENDAMPINGAN
+    //   - Verifikasi    : Verifikator <-> Pelapor (status MenungguValidasi / ButuhInformasi)
+    //   - Pendampingan  : Kemahasiswaan <-> Pelapor (status Diproses)
     // ============================================================
 
-    [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = "admin")]
-    public async Task<IActionResult> UbahStatus(int id, StatusLaporan statusBaru, string? keterangan)
+    private string? TentukanKonteks(Pengaduan p, int idUser)
     {
-        var pengaduan = await _db.Pengaduan
-            .Include(p => p.DaftarRiwayat)
-            .FirstOrDefaultAsync(p => p.IdPengaduan == id);
-
-        if (pengaduan is null) return NotFound();
-
-        var statusLama = pengaduan.Status;
-        var tanggalPerubahan = DateTime.Now;
-        pengaduan.UbahStatus(statusBaru);
-
-        // Catat riwayat perubahan
-        pengaduan.DaftarRiwayat.Add(new RiwayatStatus
+        if (IsMahasiswa && p.DimilikiOleh(idUser))
         {
-            StatusSebelumnya = statusLama.ToString(),
-            StatusSesudahnya = statusBaru.ToString(),
-            DiubahOleh       = User.FindFirstValue(ClaimTypes.Name) ?? "Admin",
-            TanggalPerubahan  = tanggalPerubahan,
-            Keterangan       = keterangan
-        });
+            if (p.Status == StatusLaporan.ButuhInformasi) return "Verifikasi";
+            if (p.Status == StatusLaporan.Diproses) return "Pendampingan";
+            return null;
+        }
 
-        // Kirim notifikasi ke pelapor
-        _db.Notifikasi.Add(new Notifikasi
-        {
-            IdUser    = pengaduan.IdPelapor,
-            IdPengaduan = pengaduan.IdPengaduan,
-            Pesan     = $"Status pengaduan #{pengaduan.IdPengaduan} diubah menjadi: {statusBaru.Label()}",
-            TanggalNotifikasi = tanggalPerubahan
-        });
+        if (IsVerifikator && (p.Status == StatusLaporan.MenungguValidasi || p.Status == StatusLaporan.ButuhInformasi))
+            return "Verifikasi";
 
-        await _db.SaveChangesAsync();
+        if (IsKemahasiswaan && p.Status == StatusLaporan.Diproses)
+            return "Pendampingan";
 
-        TempData["Sukses"] = $"Status pengaduan berhasil diubah menjadi \"{statusBaru.Label()}\".";
-        return RedirectToAction(nameof(Detail), new { id });
+        return null;
     }
-
-    // ============================================================
-    //  KIRIM TANGGAPAN
-    // ============================================================
 
     [HttpGet]
     public async Task<IActionResult> Tanggapan(int id)
@@ -380,114 +357,145 @@ public class PengaduanController : Controller
         var pengaduan = await _db.Pengaduan.AsNoTracking()
             .FirstOrDefaultAsync(p => p.IdPengaduan == id);
 
-        if (pengaduan is null || !pengaduan.BisaDilihatOleh(idUser, IsAdmin))
+        if (pengaduan is null || !pengaduan.BisaDilihatOleh(idUser, RoleAktif))
             return NotFound();
 
-        ViewBag.IdPengaduan = id;
-        return View(new KirimTanggapanViewModel { IdPengaduan = id });
-    }
-
-
-    // ============================================================
-    //  SIMPAN CATATAN TINDAK LANJUT (admin only)
-    // ============================================================
-
-    [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = "admin")]
-    public async Task<IActionResult> SimpanCatatanTindakLanjut(
-        int idPengaduan,
-        string tindakan,
-        string hasil)
-    {
-        var pengaduan = await _db.Pengaduan
-            .FirstOrDefaultAsync(p => p.IdPengaduan == idPengaduan);
-
-        if (pengaduan is null)
-            return NotFound();
-
-        if (string.IsNullOrWhiteSpace(tindakan) ||
-            string.IsNullOrWhiteSpace(hasil))
+        var konteks = TentukanKonteks(pengaduan, idUser);
+        if (konteks is null)
         {
-            TempData["Error"] = "Tindakan dan hasil tindak lanjut wajib diisi.";
-            return RedirectToAction(nameof(Detail), new { id = idPengaduan });
+            TempData["Error"] = "Tanggapan belum dapat dikirim pada tahap ini.";
+            return RedirectToAction(nameof(Detail), new { id });
         }
 
-        var catatan = new CatatanTindakLanjut
-        {
-            IdPengaduan = idPengaduan,
-            IdAdmin = AmbilIdUser(),
-            Tindakan = tindakan.Trim(),
-            Hasil = hasil.Trim(),
-            TanggalTindakan = DateTime.Now
-        };
-
-        _db.CatatanTindakLanjut.Add(catatan);
-        _db.Notifikasi.Add(new Notifikasi
-        {
-            IdUser = pengaduan.IdPelapor,
-            IdPengaduan = idPengaduan,
-            Pesan = $"Admin menambahkan catatan tindak lanjut pada pengaduan #{idPengaduan}.",
-            TanggalNotifikasi = DateTime.Now
-        });
-        await _db.SaveChangesAsync();
-
-        TempData["Sukses"] = "Catatan tindak lanjut berhasil disimpan.";
-
-        return RedirectToAction(nameof(Detail), new { id = idPengaduan });
+        ViewBag.Status = pengaduan.Status;
+        ViewBag.BatasWaktu = pengaduan.BatasWaktuBalasan;
+        return View(new KirimTanggapanViewModel { IdPengaduan = id, Konteks = konteks });
     }
 
-
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(30_000_000)]
     public async Task<IActionResult> KirimTanggapan(KirimTanggapanViewModel vm)
     {
         var idUser = AmbilIdUser();
         var pengaduan = await _db.Pengaduan
+            .Include(p => p.DaftarRiwayat)
             .FirstOrDefaultAsync(p => p.IdPengaduan == vm.IdPengaduan);
 
-        if (pengaduan is null || !pengaduan.BisaDilihatOleh(idUser, IsAdmin))
+        if (pengaduan is null || !pengaduan.BisaDilihatOleh(idUser, RoleAktif))
             return NotFound();
+
+        var konteks = TentukanKonteks(pengaduan, idUser);
+        if (konteks is null)
+        {
+            TempData["Error"] = "Tanggapan belum dapat dikirim pada tahap ini.";
+            return RedirectToAction(nameof(Detail), new { id = vm.IdPengaduan });
+        }
+
+        vm.Konteks = konteks;
+
+        // Lampiran bukti tambahan hanya untuk pelapor
+        var files = IsMahasiswa
+            ? vm.BuktiTambahan?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>()
+            : new List<IFormFile>();
+
+        foreach (var pesan in await _upload.ValidasiAsync(files))
+            ModelState.AddModelError(nameof(KirimTanggapanViewModel.BuktiTambahan), pesan);
 
         if (!ModelState.IsValid)
         {
-            ViewBag.IdPengaduan = vm.IdPengaduan;
+            ViewBag.Status = pengaduan.Status;
+            ViewBag.BatasWaktu = pengaduan.BatasWaktuBalasan;
             return View("Tanggapan", vm);
         }
 
-        var tanggapan = new Tanggapan
+        var waktu = DateTime.Now;
+        List<BuktiPengaduan> buktiBaru = new();
+
+        try
         {
-            IdPengaduan     = vm.IdPengaduan,
-            IdUser          = idUser,
-            Pengirim        = IsAdmin ? "admin" : "mahasiswa",
-            IsiTanggapan    = vm.IsiTanggapan.Trim(),
-            TanggalTanggapan = DateTime.Now
-        };
+            if (files.Count > 0)
+            {
+                buktiBaru = await _upload.SimpanAsync(files);
+                foreach (var b in buktiBaru)
+                {
+                    b.IdPengaduan = pengaduan.IdPengaduan;
+                    _db.BuktiPengaduan.Add(b);
+                }
+            }
 
-        _db.Tanggapan.Add(tanggapan);
+            _db.Tanggapan.Add(new Tanggapan
+            {
+                IdPengaduan = vm.IdPengaduan,
+                IdUser = idUser,
+                Pengirim = RoleAktif,
+                Konteks = konteks,
+                IsiTanggapan = vm.IsiTanggapan.Trim(),
+                TanggalTanggapan = waktu
+            });
 
-        // Notifikasi ke pihak lain
-        int adminUserId = await _db.Users
-            .Where(u => u.Role == "admin")
-            .Select(u => u.IdUser)
-            .FirstOrDefaultAsync();
-        int penerimaNot = IsAdmin ? pengaduan.IdPelapor : (adminUserId > 0 ? adminUserId : 1);
-        _db.Notifikasi.Add(new Notifikasi
+            string namaPengirim = User.FindFirstValue(ClaimTypes.Name) ?? RoleAktif;
+
+            if (IsMahasiswa)
+            {
+                if (pengaduan.Status == StatusLaporan.ButuhInformasi)
+                {
+                    // Pelapor sudah melengkapi -> kembali ke antrean verifikasi (MenungguValidasi)
+                    pengaduan.UbahStatus(StatusLaporan.MenungguValidasi);
+                    pengaduan.BatasWaktuBalasan = null;
+
+                    pengaduan.DaftarRiwayat.Add(new RiwayatStatus
+                    {
+                        StatusSebelumnya = StatusLaporan.ButuhInformasi.ToString(),
+                        StatusSesudahnya = StatusLaporan.MenungguValidasi.ToString(),
+                        DiubahOleh = $"{namaPengirim} (Pelapor)",
+                        TanggalPerubahan = waktu,
+                        Keterangan = buktiBaru.Count > 0
+                            ? $"Pelapor melengkapi informasi dan melampirkan {buktiBaru.Count} bukti tambahan. Menunggu verifikasi ulang."
+                            : "Pelapor melengkapi informasi tambahan. Menunggu verifikasi ulang."
+                    });
+
+                    await _db.SaveChangesAsync();
+                    await NotifikasiKeRoleAsync(RolePengguna.Verifikator, pengaduan.IdPengaduan,
+                        $"Tanggapan dari mahasiswa pada pengaduan #{pengaduan.IdPengaduan}: informasi tambahan telah dilengkapi, siap diverifikasi ulang.", waktu);
+                }
+                else
+                {
+                    await _db.SaveChangesAsync();
+                    await NotifikasiKeUserAsync(pengaduan.IdKemahasiswaan, RolePengguna.Kemahasiswaan, pengaduan.IdPengaduan,
+                        $"Tanggapan dari mahasiswa pada pendampingan pengaduan #{pengaduan.IdPengaduan}.", waktu);
+                }
+            }
+            else
+            {
+                await _db.SaveChangesAsync();
+
+                var peran = IsVerifikator ? "Verifikator" : "Kemahasiswaan";
+                _db.Notifikasi.Add(new Notifikasi
+                {
+                    IdUser = pengaduan.IdPelapor,
+                    IdPengaduan = pengaduan.IdPengaduan,
+                    Pesan = $"Tanggapan dari {peran} pada pengaduan #{pengaduan.IdPengaduan}.",
+                    TanggalNotifikasi = waktu
+                });
+            }
+
+            await _db.SaveChangesAsync();
+        }
+        catch (Exception ex)
         {
-            IdUser      = penerimaNot,
-            IdPengaduan = vm.IdPengaduan,
-            Pesan       = IsAdmin
-                ? $"Tanggapan dari admin pada pengaduan #{vm.IdPengaduan}."
-                : $"Tanggapan dari mahasiswa pada pengaduan #{vm.IdPengaduan}.",
-            TanggalNotifikasi = tanggapan.TanggalTanggapan
-        });
+            _logger.LogError(ex, "Gagal menyimpan tanggapan");
+            _upload.Hapus(buktiBaru.Select(b => b.PathFile));
+            TempData["Error"] = "Tanggapan gagal disimpan. Silakan coba lagi.";
+            return RedirectToAction(nameof(Detail), new { id = vm.IdPengaduan });
+        }
 
-        await _db.SaveChangesAsync();
-
-        TempData["Sukses"] = "Tanggapan berhasil dikirim.";
+        TempData["Sukses"] = IsMahasiswa && pengaduan.Status == StatusLaporan.MenungguValidasi
+            ? "Informasi tambahan terkirim. Laporanmu akan diverifikasi ulang."
+            : "Tanggapan berhasil dikirim.";
         return RedirectToAction(nameof(Detail), new { id = vm.IdPengaduan });
     }
 
     // ============================================================
-    //  UNDUH / LIHAT BUKTI (dengan cek hak akses)
+    //  UNDUH / LIHAT BUKTI (dengan cek hak akses per role)
     // ============================================================
 
     [HttpGet]
@@ -500,7 +508,7 @@ public class PengaduanController : Controller
             .Include(b => b.Pengaduan)
             .FirstOrDefaultAsync(b => b.IdBukti == id);
 
-        if (bukti?.Pengaduan is null || !bukti.Pengaduan.BisaDilihatOleh(idUser, IsAdmin))
+        if (bukti?.Pengaduan is null || !bukti.Pengaduan.BisaDilihatOleh(idUser, RoleAktif))
             return NotFound();
 
         var path = _upload.AmbilPathLengkap(bukti.PathFile);
@@ -511,14 +519,51 @@ public class PengaduanController : Controller
     }
 
     // ============================================================
-    //  Helper — isi data tampilan form Buat
+    //  Helper
     // ============================================================
+
+    private async Task NotifikasiKeRoleAsync(string role, int idPengaduan, string pesan, DateTime waktu)
+    {
+        var ids = await _db.Users
+            .Where(u => u.Role == role)
+            .Select(u => u.IdUser)
+            .ToListAsync();
+
+        foreach (var idTarget in ids)
+        {
+            _db.Notifikasi.Add(new Notifikasi
+            {
+                IdUser = idTarget,
+                IdPengaduan = idPengaduan,
+                Pesan = pesan,
+                TanggalNotifikasi = waktu
+            });
+        }
+    }
+
+    // Kirim ke petugas tertentu bila diketahui; kalau tidak, ke semua user dengan role tersebut
+    private async Task NotifikasiKeUserAsync(int? idUser, string roleCadangan, int idPengaduan, string pesan, DateTime waktu)
+    {
+        if (idUser.HasValue)
+        {
+            _db.Notifikasi.Add(new Notifikasi
+            {
+                IdUser = idUser.Value,
+                IdPengaduan = idPengaduan,
+                Pesan = pesan,
+                TanggalNotifikasi = waktu
+            });
+            return;
+        }
+
+        await NotifikasiKeRoleAsync(roleCadangan, idPengaduan, pesan, waktu);
+    }
 
     private async Task IsiDataTampilan(BuatPengaduanViewModel vm, int idUser)
     {
         var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.IdUser == idUser);
         vm.NamaPelapor = user?.Nama ?? string.Empty;
-        vm.NpmPelapor  = user?.Npm  ?? string.Empty;
+        vm.NpmPelapor = user?.Npm ?? string.Empty;
 
         vm.DaftarKategori = await _db.Kategori
             .AsNoTracking()
@@ -526,7 +571,7 @@ public class PengaduanController : Controller
             .Select(k => new SelectListItem
             {
                 Value = k.IdKategori.ToString(),
-                Text  = k.NamaKategori
+                Text = k.NamaKategori
             })
             .ToListAsync();
     }

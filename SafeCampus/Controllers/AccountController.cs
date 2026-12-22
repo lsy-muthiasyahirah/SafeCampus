@@ -24,7 +24,6 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult Login()
     {
-        // Kalau sudah login, langsung redirect sesuai role
         if (User.Identity?.IsAuthenticated == true)
             return RedirectSesuaiRole();
 
@@ -37,7 +36,7 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        // Cari user berdasarkan NPM (atau field npm = "admin" untuk admin)
+        // Mahasiswa login dengan NPM; Verifikator & Kemahasiswaan login dengan username petugas di kolom npm
         var user = await _context.Users
             .FirstOrDefaultAsync(u => u.Npm == model.Username.Trim());
 
@@ -47,16 +46,15 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Buat claims untuk cookie authentication
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.IdUser.ToString()),
-            new Claim(ClaimTypes.Name,            user.Nama),
-            new Claim("Npm",                      user.Npm),
-            new Claim(ClaimTypes.Role,            user.Role),
+            new Claim(ClaimTypes.Name,           user.Nama),
+            new Claim("Npm",                     user.Npm),
+            new Claim(ClaimTypes.Role,           user.Role),
         };
 
-        var identity  = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
 
         await HttpContext.SignInAsync(
@@ -95,8 +93,6 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Password disimpan sebagai teks biasa oleh sistem saat ini;
-        // simpan dalam format yang sama agar akun tetap dapat login.
         user.Password = model.NewPassword;
         await _context.SaveChangesAsync();
 
@@ -116,7 +112,7 @@ public class AccountController : Controller
     }
 
     // ============================================================
-    //  REGISTER (hanya untuk mahasiswa)
+    //  REGISTER (hanya untuk mahasiswa / Aktor 1)
     // ============================================================
 
     [HttpGet]
@@ -141,7 +137,6 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Cek NPM sudah dipakai
         bool npmSudahAda = await _context.Users
             .AnyAsync(u => u.Npm == model.Npm.Trim());
 
@@ -152,7 +147,6 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Cek email sudah dipakai
         bool emailSudahAda = await _context.Users
             .AnyAsync(u => u.Email == model.Email.Trim().ToLower());
 
@@ -165,11 +159,11 @@ public class AccountController : Controller
 
         var newUser = new User
         {
-            Nama      = model.Nama.Trim(),
-            Npm       = model.Npm.Trim(),
-            Email     = model.Email.Trim().ToLower(),
-            Password  = model.Password,          // di produksi: gunakan BCrypt
-            Role      = "mahasiswa",
+            Nama = model.Nama.Trim(),
+            Npm = model.Npm.Trim(),
+            Email = model.Email.Trim().ToLower(),
+            Password = model.Password,
+            Role = RolePengguna.Mahasiswa,
             JurusanId = model.JurusanId
         };
 
@@ -181,18 +175,19 @@ public class AccountController : Controller
     }
 
     // ============================================================
-    //  Helpers
+    //  Helpers — Redirect 3 Aktor
     // ============================================================
 
     private IActionResult RedirectSesuaiRole(string? role = null)
     {
-        bool isAdmin = role is not null
-            ? role == "admin"
-            : User.IsInRole("admin");
+        var roleAktif = (role ?? User.FindFirstValue(ClaimTypes.Role) ?? string.Empty).ToLowerInvariant();
 
-        return isAdmin
-            ? RedirectToAction("Index",   "Admin")
-            : RedirectToAction("Dashboard", "Pengaduan");
+        return roleAktif switch
+        {
+            RolePengguna.Verifikator => RedirectToAction("Index", "Verifikator"),
+            RolePengguna.Kemahasiswaan => RedirectToAction("Index", "Kemahasiswaan"),
+            _ => RedirectToAction("Dashboard", "Pengaduan")
+        };
     }
 
     private List<SelectListItem> AmbilOpsiJurusan()
@@ -201,7 +196,7 @@ public class AccountController : Controller
             .Select(j => new SelectListItem
             {
                 Value = j.Id.ToString(),
-                Text  = j.NamaJurusan
+                Text = j.NamaJurusan
             })
             .ToList();
 }

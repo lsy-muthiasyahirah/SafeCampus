@@ -1,12 +1,17 @@
 @model SafeCampus.Models.KirimTanggapanViewModel
+@using SafeCampus.Models
 @{
-    bool isAdmin = User.IsInRole("admin");
-    Layout = isAdmin ? "_AdminLayout" : "_Layout";
-    ViewData["Title"] = "Tanggapan Pengaduan";
-    if (isAdmin)
+    bool isMahasiswa = User.IsInRole(RolePengguna.Mahasiswa);
+    Layout = isMahasiswa ? "_Layout" : "_AdminLayout";
+    ViewData["Title"] = Model.Konteks == "Pendampingan" ? "Pendampingan" : "Tanggapan Verifikasi";
+    if (!isMahasiswa)
     {
-        ViewData["Subtitle"] = $"Kirim tanggapan untuk Laporan SC-{Model.IdPengaduan:D3}";
+        ViewData["Subtitle"] = $"Kirim pesan untuk Laporan SC-{Model.IdPengaduan:D3}";
     }
+
+    var status = ViewBag.Status as StatusLaporan?;
+    var batas = ViewBag.BatasWaktu as DateTime?;
+    bool mahasiswaLengkapi = isMahasiswa && status == StatusLaporan.ButuhInformasi;
 }
 
 <div class="container" style="max-width: 700px;">
@@ -17,30 +22,60 @@
     </a>
 
     <div class="sc-card">
-        <div class="sc-section-title">Tanggapan Pengaduan #@Model.IdPengaduan</div>
-        <p style="color:#80685B;">
-            Sampaikan tanggapan atau informasi tambahan mengenai pengaduan ini.
-        </p>
+        <div class="sc-section-title">
+            @(Model.Konteks == "Pendampingan" ? "Ruang Pendampingan" : "Tanggapan Verifikasi") · Pengaduan #@Model.IdPengaduan
+        </div>
+
+        @if (mahasiswaLengkapi)
+        {
+            <div class="p-3 rounded mb-3" style="background:#FFF8E6; border:1px solid #F28C28; font-size:.9rem;">
+                Verifikator meminta informasi tambahan. Jelaskan atau lampirkan bukti baru di bawah ini.
+                Setelah terkirim, laporanmu kembali masuk antrean verifikasi.
+                @if (batas.HasValue)
+                {
+                    <br /><strong>Batas waktu: @batas.Value.ToString("dd MMM yyyy, HH:mm")</strong>
+                }
+            </div>
+        }
+        else
+        {
+            <p style="color:#80685B;">
+                @(Model.Konteks == "Pendampingan"
+                    ? "Pesan ini tersimpan di ruang pendampingan dan penerima mendapat notifikasi."
+                    : "Sampaikan tanggapan atau informasi tambahan mengenai pengaduan ini.")
+            </p>
+        }
 
         @if (TempData["Error"] != null)
         {
             <div class="alert alert-danger py-2" style="font-size:.88rem;">@TempData["Error"]</div>
         }
 
-        <form asp-action="KirimTanggapan" method="post">
+        <form asp-action="KirimTanggapan" method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="IdPengaduan" />
+            <input type="hidden" asp-for="Konteks" />
 
             <div class="mb-3">
                 <label asp-for="IsiTanggapan" class="form-label fw-semibold"></label>
                 <textarea asp-for="IsiTanggapan" class="form-control" rows="7"
-                          placeholder="Tuliskan tanggapanmu di sini..." style="resize:vertical;"></textarea>
+                          placeholder="Tuliskan pesanmu di sini..." style="resize:vertical;"></textarea>
                 <span asp-validation-for="IsiTanggapan" class="text-danger" style="font-size:.85rem"></span>
             </div>
 
+            @if (isMahasiswa)
+            {
+                <div class="mb-3">
+                    <label asp-for="BuktiTambahan" class="form-label fw-semibold"></label>
+                    <input asp-for="BuktiTambahan" type="file" class="form-control" multiple accept=".jpg,.jpeg,.png,.pdf" />
+                    <div class="form-text">Opsional. Maksimal 5 file, masing-masing 5 MB (JPG, PNG, PDF).</div>
+                    <span asp-validation-for="BuktiTambahan" class="text-danger" style="font-size:.85rem"></span>
+                </div>
+            }
+
             <div class="d-flex gap-2 justify-content-end">
                 <a asp-action="Detail" asp-route-id="@Model.IdPengaduan" class="btn btn-sc-outline">Batal</a>
-                <button type="submit" class="btn btn-sc">Kirim Tanggapan &rarr;</button>
+                <button type="submit" class="btn btn-sc">@(mahasiswaLengkapi ? "Kirim Informasi" : "Kirim Pesan") &rarr;</button>
             </div>
         </form>
     </div>

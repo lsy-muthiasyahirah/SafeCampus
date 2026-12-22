@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
-using SafeCampus.Models;
 
 namespace SafeCampus.Models;
 
@@ -79,9 +78,8 @@ public class RegisterViewModel
 // ===== ViewModel Buat Pengaduan =====
 public class BuatPengaduanViewModel
 {
-    // Data pelapor (diisi otomatis dari session / db)
     public string NamaPelapor { get; set; } = string.Empty;
-    public string NpmPelapor  { get; set; } = string.Empty;
+    public string NpmPelapor { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Kategori wajib dipilih")]
     [Display(Name = "Kategori Pengaduan")]
@@ -117,20 +115,19 @@ public class BuatPengaduanViewModel
     [Display(Name = "Bukti Pendukung")]
     public List<IFormFile>? Bukti { get; set; }
 
-    // Dropdown kategori
     public List<SelectListItem> DaftarKategori { get; set; } = new();
 }
 
-// ===== ViewModel Riwayat Pengaduan =====
+// ===== ViewModel Riwayat & Dashboard Mahasiswa (Aktor 1) =====
 public class RiwayatItem
 {
-    public int           IdPengaduan      { get; set; }
-    public string        NamaKategori     { get; set; } = string.Empty;
-    public string        LokasiKejadian   { get; set; } = string.Empty;
-    public DateTime      TanggalKejadian  { get; set; }
-    public DateTime      TanggalPengaduan { get; set; }
-    public StatusLaporan Status           { get; set; }
-    public int           JumlahBukti      { get; set; }
+    public int IdPengaduan { get; set; }
+    public string NamaKategori { get; set; } = string.Empty;
+    public string LokasiKejadian { get; set; } = string.Empty;
+    public DateTime TanggalKejadian { get; set; }
+    public DateTime TanggalPengaduan { get; set; }
+    public StatusLaporan Status { get; set; }
+    public int JumlahBukti { get; set; }
 }
 
 public class RiwayatPengaduanViewModel : PagedResult<RiwayatItem>
@@ -167,40 +164,43 @@ public class DashboardBuktiItem
     public string NamaFile { get; set; } = string.Empty;
 }
 
-// ===== ViewModel Dashboard Admin =====
+// ===== ViewModel Dashboard Verifikator (Aktor 2) =====
 public class AdminDashboardItem
 {
-    public int           IdPengaduan      { get; set; }
-    public string        NamaPelapor      { get; set; } = string.Empty;
-    public string        NamaKategori     { get; set; } = string.Empty;
-    public string        LokasiKejadian   { get; set; } = string.Empty;
-    public DateTime      TanggalPengaduan { get; set; }
-    public StatusLaporan Status           { get; set; }
-    public int           JumlahTanggapan  { get; set; }
+    public int IdPengaduan { get; set; }
+    public string NamaPelapor { get; set; } = string.Empty;
+    public string NamaKategori { get; set; } = string.Empty;
+    public string LokasiKejadian { get; set; } = string.Empty;
+    public DateTime TanggalPengaduan { get; set; }
+    public StatusLaporan Status { get; set; }
+    public int JumlahTanggapan { get; set; }
 }
 
 public class AdminDashboardViewModel
 {
-    public List<AdminDashboardItem> Items        { get; set; } = new();
-    public StatusLaporan?           FilterStatus { get; set; }
-    public int                      Halaman      { get; set; } = 1;
-    public int                      TotalHalaman { get; set; } = 1;
-    public int                      TotalData    { get; set; }
+    public List<AdminDashboardItem> Items { get; set; } = new();
+    public StatusLaporan? FilterStatus { get; set; }
+    public int Halaman { get; set; } = 1;
+    public int TotalHalaman { get; set; } = 1;
+    public int TotalData { get; set; }
 
     // Statistik cepat
-    public int JumlahMenunggu   { get; set; }
-    public int JumlahDiproses   { get; set; }
-    public int JumlahSelesai    { get; set; }
-    public int JumlahTotal      { get; set; }
+    public int JumlahMenunggu { get; set; }
+    public int JumlahButuhInfo { get; set; }
+    public int JumlahValid { get; set; }
+    public int JumlahDiproses { get; set; }
+    public int JumlahSelesai { get; set; }
+    public int JumlahDitolak { get; set; }
+    public int JumlahTotal { get; set; }
 }
 
-// ===== ViewModel Kategori Admin =====
+// ===== ViewModel Kategori (Verifikator) =====
 public class AdminKategoriItem
 {
-    public int     IdKategori      { get; set; }
-    public string  NamaKategori    { get; set; } = string.Empty;
-    public string? Deskripsi       { get; set; }
-    public int     JumlahPengaduan { get; set; }
+    public int IdKategori { get; set; }
+    public string NamaKategori { get; set; } = string.Empty;
+    public string? Deskripsi { get; set; }
+    public int JumlahPengaduan { get; set; }
 }
 
 public class AdminKategoriViewModel
@@ -216,23 +216,119 @@ public class AdminKategoriViewModel
     public string? DeskripsiBaru { get; set; }
 }
 
-// ===== ViewModel Tanggapan =====
+// ===== ViewModel Keputusan Verifikator (Aktor 2) =====
+public class VerifikasiKeputusanViewModel
+{
+    [Required]
+    public int IdPengaduan { get; set; }
+
+    // Nilai yang diizinkan: Valid, ButuhInformasi, atau Ditolak
+    [Required(ErrorMessage = "Keputusan verifikasi wajib dipilih")]
+    public StatusLaporan Keputusan { get; set; }
+
+    [Display(Name = "Catatan Verifikator / Disposisi")]
+    public string? CatatanVerifikator { get; set; }
+
+    [Display(Name = "Alasan Penolakan")]
+    public string? AlasanPenolakan { get; set; }
+
+    [Display(Name = "Batas Waktu Balasan (Khusus Butuh Informasi)")]
+    [DataType(DataType.DateTime)]
+    public DateTime? BatasWaktuBalasan { get; set; }
+}
+
+// ===== ViewModel Dashboard Kemahasiswaan (Aktor 3) =====
+public class KemahasiswaanDashboardItem
+{
+    public int IdPengaduan { get; set; }
+    public string NamaPelapor { get; set; } = string.Empty;
+    public string NamaKorban { get; set; } = string.Empty;
+    public string NamaKategori { get; set; } = string.Empty;
+    public string LokasiKejadian { get; set; } = string.Empty;
+    public DateTime TanggalPengaduan { get; set; }
+    public DateTime? TanggalVerifikasi { get; set; }
+    public StatusLaporan Status { get; set; }
+    public JenisPenanganan? JenisPenanganan { get; set; }
+    public string? NamaKemahasiswaan { get; set; }
+    public int JumlahTanggapan { get; set; }
+}
+
+public class KemahasiswaanDashboardViewModel
+{
+    public List<KemahasiswaanDashboardItem> Items { get; set; } = new();
+    public StatusLaporan? FilterStatus { get; set; }
+    public int? FilterKategoriId { get; set; }
+    public List<SelectListItem> DaftarKategori { get; set; } = new();
+    public int Halaman { get; set; } = 1;
+    public int TotalHalaman { get; set; } = 1;
+    public int TotalData { get; set; }
+
+    // Statistik cepat Aktor 3
+    public int JumlahAntreanValid { get; set; }
+    public int JumlahDiproses { get; set; }
+    public int JumlahSelesai { get; set; }
+}
+
+// ===== ViewModel Aksi Aktor 3 (Klaim, Log Progres, Penutupan) =====
+public class MulaiTanganiViewModel
+{
+    [Required]
+    public int IdPengaduan { get; set; }
+
+    [Required(ErrorMessage = "Jenis layanan penanganan wajib dipilih")]
+    [Display(Name = "Jenis Penanganan")]
+    public JenisPenanganan JenisPenanganan { get; set; }
+
+    [Display(Name = "Catatan Awal Penanganan (Opsional)")]
+    public string? CatatanAwal { get; set; }
+}
+
+public class TambahLogProgresViewModel
+{
+    [Required]
+    public int IdPengaduan { get; set; }
+
+    [Required(ErrorMessage = "Keterangan progres wajib diisi")]
+    [MinLength(5, ErrorMessage = "Keterangan progres minimal 5 karakter")]
+    [Display(Name = "Catatan Progres Tindak Lanjut")]
+    public string Keterangan { get; set; } = string.Empty;
+}
+
+public class SelesaikanKasusViewModel
+{
+    [Required]
+    public int IdPengaduan { get; set; }
+
+    [Required(ErrorMessage = "Ringkasan hasil penanganan wajib diisi sebelum menutup kasus")]
+    [MinLength(10, ErrorMessage = "Ringkasan hasil minimal 10 karakter")]
+    [Display(Name = "Ringkasan Hasil Penanganan")]
+    public string RingkasanPenyelesaian { get; set; } = string.Empty;
+}
+
+// ===== ViewModel Tanggapan & Ruang Pendampingan =====
 public class KirimTanggapanViewModel
 {
     [Required]
     public int IdPengaduan { get; set; }
+
+    // "Verifikasi" (saat ButuhInformasi) atau "Pendampingan" (saat Diproses)
+    public string Konteks { get; set; } = "Verifikasi";
 
     [Required(ErrorMessage = "Isi tanggapan tidak boleh kosong")]
     [MinLength(5, ErrorMessage = "Tanggapan terlalu pendek")]
     [MaxLength(2000)]
     [Display(Name = "Isi Tanggapan")]
     public string IsiTanggapan { get; set; } = string.Empty;
+
+    // Opsional: dipakai Mahasiswa saat melengkapi bukti tambahan pada status ButuhInformasi
+    [Display(Name = "Lampiran Bukti Tambahan (Opsional)")]
+    public List<IFormFile>? BuktiTambahan { get; set; }
 }
 
 // ===== ViewModel Landing Page =====
 public class LandingPageViewModel
 {
-    public List<Kategori> DaftarKategori  { get; set; } = new();
-    public int            TotalLaporan    { get; set; }
-    public int            LaporanSelesai  { get; set; }
+    public List<Kategori> DaftarKategori { get; set; } = new();
+    public int TotalLaporan { get; set; }
+    public int LaporanSelesai { get; set; }
 }

@@ -1,0 +1,64 @@
+﻿@model List<SafeCampus.Models.Rujukan>
+
+@{
+    ViewData["Title"] = "Data Rujukan";
+    ViewData["Subtitle"] = "Daftar rujukan penanganan pengaduan ke instansi / layanan terkait";
+    Layout = "_AdminLayout";
+}
+
+<div class="report-section">
+    <div class="section-heading flex-wrap gap-2">
+        <div>
+            <h5>Data Rujukan</h5>
+            <p>Rujukan dibuat dari halaman detail kasus yang sedang berstatus Diproses.</p>
+        </div>
+        <a asp-controller="Kemahasiswaan" asp-action="Index" class="btn-view">Kotak Masuk Kasus</a>
+    </div>
+
+    @if (TempData["Sukses"] is string sukses)
+    {
+        <div class="sc-alert-sukses">@sukses</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 text-muted">Belum ada data rujukan.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>ID Laporan</th>
+                        <th>Pelapor</th>
+                        <th>Instansi Tujuan</th>
+                        <th>Jenis Layanan</th>
+                        <th>Tanggal</th>
+                        <th>Petugas</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int no = 1; }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@(no++)</td>
+                            <td><strong>SC-@item.IdPengaduan.ToString("D3")</strong></td>
+                            <td>@(item.Pengaduan?.Pelapor?.Nama ?? "-")</td>
+                            <td>@item.NamaInstansi</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.JenisLayanan) ? "-" : item.JenisLayanan)</td>
+                            <td>@item.TanggalRujukan.ToString("dd/MM/yyyy")</td>
+                            <td>@(item.Admin?.Nama ?? "-")</td>
+                            <td>
+                                <a asp-controller="Pengaduan" asp-action="Detail" asp-route-id="@item.IdPengaduan" class="btn-detail">Detail</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

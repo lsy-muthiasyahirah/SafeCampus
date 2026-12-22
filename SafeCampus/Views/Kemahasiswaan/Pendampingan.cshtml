@@ -1,0 +1,57 @@
+@model List<SafeCampus.Models.KemahasiswaanDashboardItem>
+@using SafeCampus.Models
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Ruang Pendampingan";
+    ViewData["Subtitle"] = "Komunikasi dua arah dengan pelapor pada kasus yang sedang Diproses.";
+}
+
+<div class="report-section">
+    <div class="section-heading">
+        <div>
+            <h5>Kasus dalam Pendampingan (@Model.Count)</h5>
+            <p>Kirim pesan pendampingan, catat progres, atau tutup kasus dari halaman detail.</p>
+        </div>
+        <a asp-action="Index" class="btn-view">Kotak Masuk Kasus</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            Belum ada kasus yang sedang diproses. Klaim kasus Valid dari Kotak Masuk terlebih dahulu.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID Laporan</th>
+                        <th>Pelapor</th>
+                        <th>Kategori</th>
+                        <th>Layanan</th>
+                        <th>Pesan Pendampingan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>SC-@item.IdPengaduan.ToString("D3")</strong></td>
+                            <td>@item.NamaPelapor</td>
+                            <td>@item.NamaKategori</td>
+                            <td><small>@(item.JenisPenanganan?.Label() ?? "-")</small></td>
+                            <td>@item.JumlahTanggapan pesan</td>
+                            <td class="d-flex gap-2">
+                                <a asp-controller="Pengaduan" asp-action="Tanggapan" asp-route-id="@item.IdPengaduan" class="btn-detail">Kirim Pesan</a>
+                                <a asp-controller="Pengaduan" asp-action="Detail" asp-route-id="@item.IdPengaduan" class="btn-detail" style="background:#EDE3DC;">Detail</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

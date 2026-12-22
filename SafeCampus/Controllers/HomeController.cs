@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SafeCampus.Models;
 using System.Diagnostics;
+using System.Security.Claims;
 
 namespace SafeCampus.Controllers;
 
@@ -17,22 +18,24 @@ public class HomeController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        // Kalau sudah login, arahkan sesuai role
         if (User.Identity?.IsAuthenticated == true)
         {
-            return User.IsInRole("admin")
-                ? RedirectToAction("Index",   "Admin")
-                : RedirectToAction("Dashboard", "Pengaduan");
+            var role = (User.FindFirstValue(ClaimTypes.Role) ?? string.Empty).ToLowerInvariant();
+            return role switch
+            {
+                RolePengguna.Verifikator => RedirectToAction("Index", "Verifikator"),
+                RolePengguna.Kemahasiswaan => RedirectToAction("Index", "Kemahasiswaan"),
+                _ => RedirectToAction("Dashboard", "Pengaduan")
+            };
         }
 
-        // Tampilkan Landing Page untuk pengunjung yang belum login
         var vm = new LandingPageViewModel
         {
             DaftarKategori = await _db.Kategori
                 .AsNoTracking()
                 .OrderBy(k => k.IdKategori)
                 .ToListAsync(),
-            TotalLaporan   = await _db.Pengaduan.AsNoTracking().CountAsync(),
+            TotalLaporan = await _db.Pengaduan.AsNoTracking().CountAsync(),
             LaporanSelesai = await _db.Pengaduan.AsNoTracking()
                 .CountAsync(p => p.Status == StatusLaporan.Selesai)
         };

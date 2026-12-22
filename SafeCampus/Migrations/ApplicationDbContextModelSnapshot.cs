@@ -292,7 +292,7 @@ namespace SafeCampus.Migrations
 
                     b.Property<string>("Pesan")
                         .IsRequired()
-                        .HasColumnType("longtext")
+                        .HasColumnType("text")
                         .HasColumnName("pesan");
 
                     b.Property<bool>("SudahDibaca")
@@ -307,6 +307,8 @@ namespace SafeCampus.Migrations
 
                     b.HasIndex("IdPengaduan");
 
+                    b.HasIndex("IdUser");
+
                     b.ToTable("notifikasi");
                 });
 
@@ -319,9 +321,17 @@ namespace SafeCampus.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("IdPengaduan"));
 
+                    b.Property<string>("AlasanPenolakan")
+                        .HasColumnType("text")
+                        .HasColumnName("alasan_penolakan");
+
                     b.Property<DateTime?>("BatasWaktuBalasan")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("batas_waktu_balasan");
+
+                    b.Property<string>("CatatanVerifikator")
+                        .HasColumnType("text")
+                        .HasColumnName("catatan_verifikator");
 
                     b.Property<string>("Deskripsi")
                         .IsRequired()
@@ -332,9 +342,21 @@ namespace SafeCampus.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id_kategori");
 
+                    b.Property<int?>("IdKemahasiswaan")
+                        .HasColumnType("int")
+                        .HasColumnName("id_kemahasiswaan");
+
                     b.Property<int>("IdPelapor")
                         .HasColumnType("int")
                         .HasColumnName("id_pelapor");
+
+                    b.Property<int?>("IdVerifikator")
+                        .HasColumnType("int")
+                        .HasColumnName("id_verifikator");
+
+                    b.Property<int?>("JenisPenanganan")
+                        .HasColumnType("int")
+                        .HasColumnName("jenis_penanganan");
 
                     b.Property<string>("LokasiKejadian")
                         .IsRequired()
@@ -354,6 +376,10 @@ namespace SafeCampus.Migrations
                         .HasColumnType("varchar(20)")
                         .HasColumnName("npm_korban");
 
+                    b.Property<string>("RingkasanPenyelesaian")
+                        .HasColumnType("text")
+                        .HasColumnName("ringkasan_penyelesaian");
+
                     b.Property<int>("Status")
                         .HasColumnType("int")
                         .HasColumnName("status");
@@ -366,11 +392,23 @@ namespace SafeCampus.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("tanggal_pengaduan");
 
+                    b.Property<DateTime?>("TanggalSelesai")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("tanggal_selesai");
+
+                    b.Property<DateTime?>("TanggalVerifikasi")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("tanggal_verifikasi");
+
                     b.HasKey("IdPengaduan");
 
                     b.HasIndex("IdKategori");
 
+                    b.HasIndex("IdKemahasiswaan");
+
                     b.HasIndex("IdPelapor");
+
+                    b.HasIndex("IdVerifikator");
 
                     b.ToTable("pengaduan");
                 });
@@ -494,6 +532,12 @@ namespace SafeCampus.Migrations
                         .HasColumnType("text")
                         .HasColumnName("isi_tanggapan");
 
+                    b.Property<string>("Konteks")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("konteks");
+
                     b.Property<string>("Pengirim")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -566,11 +610,20 @@ namespace SafeCampus.Migrations
                         new
                         {
                             IdUser = 1,
-                            Email = "admin@safecampus.ac.id",
-                            Nama = "Administrator SafeCampus",
-                            Npm = "admin",
-                            Password = "Admin@123",
-                            Role = "admin"
+                            Email = "verifikator@safecampus.ac.id",
+                            Nama = "Verifikator SafeCampus",
+                            Npm = "verifikator",
+                            Password = "Verifikator@123",
+                            Role = "verifikator"
+                        },
+                        new
+                        {
+                            IdUser = 2,
+                            Email = "kemahasiswaan@safecampus.ac.id",
+                            Nama = "Kemahasiswaan SafeCampus",
+                            Npm = "kemahasiswaan",
+                            Password = "Kemahasiswaan@123",
+                            Role = "kemahasiswaan"
                         });
                 });
 
@@ -625,11 +678,21 @@ namespace SafeCampus.Migrations
 
             modelBuilder.Entity("SafeCampus.Models.Notifikasi", b =>
                 {
-                    b.HasOne("SafeCampus.Models.Pengaduan", null)
+                    b.HasOne("SafeCampus.Models.Pengaduan", "Pengaduan")
                         .WithMany("DaftarNotifikasi")
                         .HasForeignKey("IdPengaduan")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("SafeCampus.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("IdUser")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pengaduan");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SafeCampus.Models.Pengaduan", b =>
@@ -640,15 +703,29 @@ namespace SafeCampus.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SafeCampus.Models.User", "Kemahasiswaan")
+                        .WithMany()
+                        .HasForeignKey("IdKemahasiswaan")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SafeCampus.Models.User", "Pelapor")
                         .WithMany("Pengaduan")
                         .HasForeignKey("IdPelapor")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SafeCampus.Models.User", "Verifikator")
+                        .WithMany()
+                        .HasForeignKey("IdVerifikator")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Kategori");
 
+                    b.Navigation("Kemahasiswaan");
+
                     b.Navigation("Pelapor");
+
+                    b.Navigation("Verifikator");
                 });
 
             modelBuilder.Entity("SafeCampus.Models.RiwayatStatus", b =>

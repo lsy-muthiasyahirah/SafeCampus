@@ -1,0 +1,154 @@
+@model SafeCampus.Models.KemahasiswaanDashboardViewModel
+@using SafeCampus.Models
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Kotak Masuk Kasus";
+    ViewData["Subtitle"] = "Kasus yang sudah lolos verifikasi dan siap ditangani Kemahasiswaan.";
+}
+
+@if (TempData["Sukses"] is string sukses)
+{
+    <div class="sc-alert-sukses">@sukses</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="sc-alert-error">@error</div>
+}
+
+<div class="welcome-box">
+    <div>
+        <h4>Halo, @(User.Identity?.Name ?? "Kemahasiswaan")!</h4>
+        <p>Alur penanganan: <strong>Klaim kasus</strong> &rarr; <strong>Pendampingan &amp; tindak lanjut</strong> &rarr; <strong>Tutup kasus</strong>.</p>
+    </div>
+    <div class="welcome-icon">♡</div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="stat-card">
+        <div class="stat-icon peach">◷</div>
+        <p>Antrean Kasus Valid</p>
+        <h2>@Model.JumlahAntreanValid</h2>
+        <small>Belum diklaim</small>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon terracotta">↻</div>
+        <p>Sedang Diproses</p>
+        <h2>@Model.JumlahDiproses</h2>
+        <small>Pendampingan / tindak lanjut</small>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon brown">✓</div>
+        <p>Kasus Selesai</p>
+        <h2>@Model.JumlahSelesai</h2>
+        <small>Sudah ditutup</small>
+    </div>
+</div>
+
+<div class="report-section">
+    <div class="section-heading flex-wrap gap-2">
+        <div>
+            <h5>Daftar Kasus (@Model.TotalData)</h5>
+            <p>Filter berdasarkan status atau kategori laporan.</p>
+        </div>
+
+        <form method="get" asp-action="Index" class="d-flex align-items-center gap-2 flex-wrap">
+            <select name="status" class="form-select form-select-sm" style="min-width: 170px;" onchange="this.form.submit()">
+                <option value="">Semua Status</option>
+                @foreach (var s in new[] { StatusLaporan.Valid, StatusLaporan.Diproses, StatusLaporan.Selesai })
+                {
+                    if (Model.FilterStatus == s)
+                    {
+                        <option value="@s" selected>@s.Label()</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@s.Label()</option>
+                    }
+                }
+            </select>
+            <select name="kategoriId" class="form-select form-select-sm" style="min-width: 190px;" onchange="this.form.submit()">
+                <option value="">Semua Kategori</option>
+                @foreach (var k in Model.DaftarKategori)
+                {
+                    if (Model.FilterKategoriId.HasValue && k.Value == Model.FilterKategoriId.Value.ToString())
+                    {
+                        <option value="@k.Value" selected>@k.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@k.Value">@k.Text</option>
+                    }
+                }
+            </select>
+            @if (Model.FilterStatus.HasValue || Model.FilterKategoriId.HasValue)
+            {
+                <a asp-action="Index" class="btn-view" style="background:#EDE3DC;">Reset</a>
+            }
+        </form>
+    </div>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="text-center py-5 text-muted">Belum ada kasus yang cocok dengan filter ini.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID Laporan</th>
+                        <th>Pelapor / Korban</th>
+                        <th>Kategori</th>
+                        <th>Diverifikasi</th>
+                        <th>Status</th>
+                        <th>Layanan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>SC-@item.IdPengaduan.ToString("D3")</strong></td>
+                            <td>@item.NamaPelapor<br /><small class="text-muted">Korban: @item.NamaKorban</small></td>
+                            <td>@item.NamaKategori</td>
+                            <td>@(item.TanggalVerifikasi?.ToString("dd MMM yyyy") ?? "-")</td>
+                            <td><span class="@item.Status.AdminCssClass()">@item.Status.Label()</span></td>
+                            <td>
+                                @if (item.JenisPenanganan.HasValue)
+                                {
+                                    <small>@item.JenisPenanganan.Value.Label()</small>
+                                }
+                                else
+                                {
+                                    <small class="text-muted">Belum dipilih</small>
+                                }
+                            </td>
+                            <td>
+                                <a asp-controller="Pengaduan" asp-action="Detail" asp-route-id="@item.IdPengaduan" class="btn-detail">
+                                    @(item.Status == StatusLaporan.Valid ? "Tangani" : "Detail")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalHalaman > 1)
+        {
+            <nav aria-label="Halaman kasus" class="mt-4">
+                <ul class="pagination justify-content-center mb-0">
+                    @for (var i = 1; i <= Model.TotalHalaman; i++)
+                    {
+                        <li class="page-item @(i == Model.Halaman ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-halaman="@i"
+                               asp-route-status="@Model.FilterStatus" asp-route-kategoriId="@Model.FilterKategoriId">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

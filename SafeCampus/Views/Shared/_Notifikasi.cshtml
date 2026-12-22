@@ -285,11 +285,17 @@
 
                             <div class="notification-title">
                                 @(item.Pesan.StartsWith("Pengaduan baru") ? "Pengaduan baru masuk" :
-                                  item.Pesan.StartsWith("Admin menambahkan catatan tindak lanjut") ? "Catatan tindak lanjut dari admin" :
-                                  item.Pesan.StartsWith("Admin menambahkan rujukan") ? "Rujukan dari admin" :
-                                  item.Pesan.StartsWith("Admin menambahkan catatan pendampingan") ? "Catatan pendampingan dari admin" :
-                                  item.Pesan.StartsWith("Tanggapan dari admin") ? "Tanggapan dari admin" :
+                                  item.Pesan.StartsWith("Kasus Valid baru") ? "Kasus siap ditangani" :
+                                  item.Pesan.StartsWith("Kemahasiswaan menambahkan catatan tindak lanjut") ? "Catatan tindak lanjut" :
+                                  item.Pesan.StartsWith("Kemahasiswaan menambahkan rujukan") ? "Rujukan baru" :
+                                  item.Pesan.StartsWith("Kemahasiswaan menambahkan catatan pendampingan") ? "Catatan pendampingan" :
+                                  item.Pesan.StartsWith("Pembaruan progres") ? "Pembaruan progres kasus" :
+                                  item.Pesan.Contains("membutuhkan informasi") ? "Informasi tambahan diperlukan" :
+                                  item.Pesan.Contains("ditolak") ? "Pengaduan ditolak" :
+                                  item.Pesan.Contains("telah selesai") ? "Penanganan selesai" :
                                   item.Pesan.StartsWith("Tanggapan dari mahasiswa") ? "Tanggapan dari mahasiswa" :
+                                  item.Pesan.StartsWith("Tanggapan dari Verifikator") ? "Tanggapan dari Verifikator" :
+                                  item.Pesan.StartsWith("Tanggapan dari Kemahasiswaan") ? "Tanggapan dari Kemahasiswaan" :
                                   "Status pengaduan diperbarui")
                             </div>
 

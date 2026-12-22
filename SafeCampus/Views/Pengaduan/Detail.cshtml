@@ -1,13 +1,37 @@
 @model SafeCampus.Models.Pengaduan
 @using SafeCampus.Models
 @{
-    bool isAdmin = User.IsInRole("admin");
-    Layout = isAdmin ? "_AdminLayout" : "_Layout";
+    bool isMahasiswa = User.IsInRole(RolePengguna.Mahasiswa);
+    bool isVerifikator = User.IsInRole(RolePengguna.Verifikator);
+    bool isKemahasiswaan = User.IsInRole(RolePengguna.Kemahasiswaan);
+    bool isStaff = isVerifikator || isKemahasiswaan;
+
+    Layout = isStaff ? "_AdminLayout" : "_Layout";
     ViewData["Title"] = "Detail Pengaduan #" + Model.IdPengaduan;
-    if (isAdmin)
+    if (isStaff)
     {
         ViewData["Subtitle"] = $"Laporan SC-{Model.IdPengaduan:D3} — {Model.Kategori?.NamaKategori}";
     }
+
+    bool tampilModalBerhasil = TempData["PengaduanBaruBerhasil"] is not null;
+
+    // Tahap alur: 0 Dikirim, 1 Verifikasi Bukti, 2 Penanganan, 3 Selesai
+    int tahap = Model.Status switch
+    {
+        StatusLaporan.MenungguValidasi or StatusLaporan.ButuhInformasi => 1,
+        StatusLaporan.Valid or StatusLaporan.Diproses => 2,
+        StatusLaporan.Selesai => 4,
+        _ => 1
+    };
+    string[] namaTahap = { "Laporan Dikirim", "Verifikasi Bukti", "Penanganan & Pendampingan", "Selesai" };
+
+    bool bisaMembalas =
+        (isMahasiswa && (Model.Status == StatusLaporan.ButuhInformasi || Model.Status == StatusLaporan.Diproses))
+        || (isVerifikator && (Model.Status == StatusLaporan.MenungguValidasi || Model.Status == StatusLaporan.ButuhInformasi))
+        || (isKemahasiswaan && Model.Status == StatusLaporan.Diproses);
+
+    bool bisaVerifikasi = isVerifikator
+        && (Model.Status == StatusLaporan.MenungguValidasi || Model.Status == StatusLaporan.ButuhInformasi);
 }
 
 <div class="container" style="max-width: 860px; padding-bottom: 80px;">
@@ -19,7 +43,7 @@
         <span class="@Model.Status.CssClass()">@Model.Status.Label()</span>
     </div>
 
-    @if (TempData["PengaduanBaruBerhasil"] is not null)
+    @if (tampilModalBerhasil)
     {
         <div class="modal fade sc-success-modal" id="pengaduanBerhasilModal" tabindex="-1"
              aria-labelledby="pengaduanBerhasilTitle" aria-hidden="true">
@@ -31,7 +55,7 @@
                         </div>
                         <span class="sc-success-modal-eyebrow">LAPORAN TERKIRIM</span>
                         <h2 id="pengaduanBerhasilTitle">Pengaduan berhasil dilaporkan</h2>
-                        <p>Laporanmu sudah tersimpan dan akan ditinjau oleh admin/Satgas. Kamu bisa memantau perkembangannya di riwayat pengaduan.</p>
+                        <p>Laporanmu sudah tersimpan dan akan diperiksa oleh Verifikator. Kamu bisa memantau perkembangannya di riwayat pengaduan.</p>
                         <div class="sc-success-modal-reference">
                             <span>Nomor laporan</span>
                             <strong>SC-@Model.IdPengaduan.ToString("D3")</strong>
@@ -42,20 +66,66 @@
                 </div>
             </div>
         </div>
-        @section Scripts {
-            <script>
-                document.addEventListener('DOMContentLoaded', function () {
-                    const modalElement = document.getElementById('pengaduanBerhasilModal');
-                    if (modalElement && window.bootstrap) {
-                        bootstrap.Modal.getOrCreateInstance(modalElement).show();
-                    }
-                });
-            </script>
-        }
     }
     else if (TempData["Sukses"] is string sukses)
     {
         <div class="sc-alert-sukses">@sukses</div>
+    }
+
+    @if (TempData["Error"] is string pesanError)
+    {
+        <div class="sc-alert-error">@pesanError</div>
+    }
+
+    <!-- Tahapan alur (Aktor 1 → 2 → 3) -->
+    @if (Model.Status != StatusLaporan.Ditolak)
+    {
+        <div class="sc-card">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                @for (int i = 0; i < namaTahap.Length; i++)
+                {
+                    bool selesaiTahap = i < tahap;
+                    bool aktif = i == tahap;
+                    string warnaBulat = selesaiTahap ? "#397344" : aktif ? "#F28C28" : "#E9DCD1";
+                    string warnaTeks = (selesaiTahap || aktif) ? "#5C3D2E" : "#A08E80";
+                    <div class="text-center" style="flex:1; min-width:110px;">
+                        <div style="width:30px; height:30px; border-radius:50%; background:@warnaBulat; color:#fff; font-weight:700; display:inline-flex; align-items:center; justify-content:center;">
+                            @(selesaiTahap ? "✓" : (i + 1).ToString())
+                        </div>
+                        <div style="font-size:.78rem; font-weight:600; color:@warnaTeks; margin-top:6px;">@namaTahap[i]</div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="sc-alert-error">
+            <strong>Laporan ditolak oleh Verifikator.</strong><br />
+            Alasan: @(string.IsNullOrWhiteSpace(Model.AlasanPenolakan) ? "-" : Model.AlasanPenolakan)
+        </div>
+    }
+
+    <!-- Permintaan informasi tambahan -->
+    @if (Model.Status == StatusLaporan.ButuhInformasi)
+    {
+        <div class="sc-card" style="background:#FFF8E6; border-color:#F28C28;">
+            <div class="sc-section-title mb-2">Informasi Tambahan Diperlukan</div>
+            <p class="mb-1">@(string.IsNullOrWhiteSpace(Model.CatatanVerifikator) ? "Verifikator meminta kelengkapan bukti/kronologi." : Model.CatatanVerifikator)</p>
+            @if (Model.BatasWaktuBalasan.HasValue)
+            {
+                <small class="@(Model.SudahKedaluwarsa() ? "text-danger fw-bold" : "text-muted")">
+                    Batas waktu balasan: @Model.BatasWaktuBalasan.Value.ToString("dd MMM yyyy, HH:mm")
+                    @(Model.SudahKedaluwarsa() ? " (sudah terlewat)" : "")
+                </small>
+            }
+            @if (isMahasiswa)
+            {
+                <div class="mt-3">
+                    <a asp-action="Tanggapan" asp-route-id="@Model.IdPengaduan" class="btn btn-sc btn-sm">Lengkapi Informasi / Bukti</a>
+                </div>
+            }
+        </div>
     }
 
     <!-- Data Pengaduan -->
@@ -68,6 +138,14 @@
             <div class="col-md-6"><dt>Lokasi Kejadian</dt><dd>@Model.LokasiKejadian</dd></div>
             <div class="col-md-6"><dt>Dikirim Pada</dt><dd>@Model.TanggalPengaduan.ToString("dd MMMM yyyy, HH:mm")</dd></div>
             <div class="col-md-6"><dt>Dilaporkan Oleh</dt><dd>@(Model.Pelapor?.Nama ?? "-") (@(Model.Pelapor?.Npm ?? "-"))</dd></div>
+            @if (Model.Verifikator != null && Model.TanggalVerifikasi.HasValue)
+            {
+                <div class="col-md-6"><dt>Diverifikasi Oleh</dt><dd>@Model.Verifikator.Nama · @Model.TanggalVerifikasi.Value.ToString("dd MMM yyyy")</dd></div>
+            }
+            @if (Model.Kemahasiswaan != null)
+            {
+                <div class="col-md-6"><dt>Ditangani Oleh</dt><dd>@Model.Kemahasiswaan.Nama@(Model.JenisPenanganan.HasValue ? " · " + Model.JenisPenanganan.Value.Label() : "")</dd></div>
+            }
             <div class="col-12 mt-2"><dt>Kronologi</dt><dd class="sc-deskripsi">@Model.Deskripsi</dd></div>
         </dl>
     </div>
@@ -101,11 +179,24 @@
         }
     </div>
 
+    <!-- Hasil penanganan (terlihat oleh semua aktor setelah selesai) -->
+    @if (Model.Status == StatusLaporan.Selesai && !string.IsNullOrWhiteSpace(Model.RingkasanPenyelesaian))
+    {
+        <div class="sc-card" style="background:#F1F8F1; border-color:#B7D9BC;">
+            <div class="sc-section-title">Hasil Penanganan</div>
+            <p class="sc-deskripsi mb-1">@Model.RingkasanPenyelesaian</p>
+            @if (Model.TanggalSelesai.HasValue)
+            {
+                <small class="text-muted">Ditutup pada @Model.TanggalSelesai.Value.ToString("dd MMM yyyy, HH:mm")</small>
+            }
+        </div>
+    }
+
     <!-- Riwayat Status -->
     @if (Model.DaftarRiwayat.Any())
     {
         <div class="sc-card">
-            <div class="sc-section-title">Riwayat Status</div>
+            <div class="sc-section-title">Riwayat Status &amp; Progres</div>
             <div class="timeline ps-4" style="border-left: 2px solid #E9DCD1;">
                 @foreach (var r in Model.DaftarRiwayat.OrderByDescending(x => x.TanggalPerubahan))
                 {
@@ -128,224 +219,182 @@
         </div>
     }
 
-    
-    <!-- Catatan Tindak Lanjut (admin only) -->
-    @if (isAdmin)
+    <!-- ===================== PANEL VERIFIKATOR (Aktor 2) ===================== -->
+    @if (bisaVerifikasi)
     {
-        <div class="sc-card">
-            <div class="sc-section-title">Catatan Tindak Lanjut</div>
-
+        <div class="sc-card" style="border-color:#F28C28;">
+            <div class="sc-section-title">Keputusan Verifikasi</div>
             <p class="text-muted" style="font-size:.88rem;">
-                Catatan ini bersifat internal dan hanya dapat dilihat oleh admin.
+                Periksa kronologi dan bukti di atas. <strong>Valid</strong> akan diteruskan (disposisi) ke Kemahasiswaan.
             </p>
 
-            <!-- Form Tambah Catatan -->
-            <form asp-action="SimpanCatatanTindakLanjut" method="post">
+            <form asp-controller="Verifikator" asp-action="Verifikasi" method="post">
                 @Html.AntiForgeryToken()
+                <input type="hidden" name="IdPengaduan" value="@Model.IdPengaduan" />
 
-                <input type="hidden" name="idPengaduan"
-                       value="@Model.IdPengaduan" />
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold" style="font-size:.88rem;">Keputusan</label>
+                        <select name="Keputusan" id="keputusanVerifikasi" class="form-select">
+                            <option value="Valid">Valid — teruskan ke Kemahasiswaan</option>
+                            <option value="ButuhInformasi">Butuh Informasi Tambahan</option>
+                            <option value="Ditolak">Tolak Laporan</option>
+                        </select>
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">
-                        Tindakan yang Dilakukan
-                    </label>
-                    <textarea name="tindakan" class="form-control"
-                              rows="3" required
-                              placeholder="Jelaskan tindakan yang dilakukan admin..."></textarea>
+                    <div class="col-md-7" id="blokBatas" style="display:none;">
+                        <label class="form-label fw-semibold" style="font-size:.88rem;">Batas Waktu Balasan</label>
+                        <input type="datetime-local" name="BatasWaktuBalasan" class="form-control" />
+                        <div class="form-text">Kosongkan untuk default 3 hari.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" style="font-size:.88rem;" id="labelCatatan">Catatan / Disposisi (opsional)</label>
+                        <textarea name="CatatanVerifikator" class="form-control" rows="3"
+                                  placeholder="Catatan untuk Kemahasiswaan atau permintaan informasi ke pelapor..."></textarea>
+                    </div>
+
+                    <div class="col-12" id="blokAlasan" style="display:none;">
+                        <label class="form-label fw-semibold" style="font-size:.88rem;">Alasan Penolakan <span class="text-danger">*</span></label>
+                        <textarea name="AlasanPenolakan" class="form-control" rows="2"
+                                  placeholder="Contoh: laporan tidak sesuai ruang lingkup / bukti tidak relevan..."></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sc">Simpan Keputusan Verifikasi</button>
+                    </div>
                 </div>
+            </form>
+        </div>
+    }
 
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">
-                        Hasil Tindak Lanjut
-                    </label>
-                    <textarea name="hasil" class="form-control"
-                              rows="3" required
-                              placeholder="Jelaskan hasil dari tindakan tersebut..."></textarea>
+    <!-- ===================== PANEL KEMAHASISWAAN (Aktor 3) ===================== -->
+    @if (isKemahasiswaan && Model.Status == StatusLaporan.Valid)
+    {
+        <div class="sc-card" style="border-color:#F28C28;">
+            <div class="sc-section-title">Asesmen &amp; Klaim Penanganan</div>
+            <p class="text-muted" style="font-size:.88rem;">
+                Kasus ini sudah <strong>Valid</strong>. Pilih jenis layanan untuk mulai menangani — status akan menjadi <strong>Diproses</strong> dan ruang pendampingan terbuka.
+            </p>
+            @if (!string.IsNullOrWhiteSpace(Model.CatatanVerifikator))
+            {
+                <div class="p-3 rounded mb-3" style="background:#FFF8F0; border:1px solid #FFD6A5; font-size:.9rem;">
+                    <strong>Catatan Verifikator:</strong> @Model.CatatanVerifikator
                 </div>
+            }
 
-                <button type="submit" class="btn btn-sc">
-                    Simpan Catatan Tindak Lanjut
-                </button>
+            <form asp-controller="Kemahasiswaan" asp-action="MulaiTangani" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="IdPengaduan" value="@Model.IdPengaduan" />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" style="font-size:.88rem;">Jenis Penanganan</label>
+                        <select name="JenisPenanganan" class="form-select">
+                            @foreach (var j in Enum.GetValues<JenisPenanganan>())
+                            {
+                                <option value="@j">@j.Label()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" style="font-size:.88rem;">Catatan Awal (opsional)</label>
+                        <input type="text" name="CatatanAwal" class="form-control" maxlength="300" />
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sc">Mulai Tangani Kasus</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    }
 
-                <a asp-controller="Admin"
-                   asp-action="TambahRujukan"
-                   asp-route-idPengaduan="@Model.IdPengaduan"
-                   class="btn btn-sc-outline mt-2">
-                    Tambah Rujukan
-                </a>
+    @if (isKemahasiswaan && Model.Status == StatusLaporan.Diproses)
+    {
+        <div class="sc-card" style="border-color:#F28C28;">
+            <div class="sc-section-title">Pencatatan Progres</div>
+            <form asp-controller="Kemahasiswaan" asp-action="TambahLogProgres" method="post" class="mb-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="IdPengaduan" value="@Model.IdPengaduan" />
+                <label class="form-label fw-semibold" style="font-size:.88rem;">Log Progres (terlihat pelapor di riwayat)</label>
+                <div class="d-flex gap-2">
+                    <input type="text" name="Keterangan" class="form-control" required minlength="5"
+                           placeholder="Contoh: Sesi konseling 1 selesai dilaksanakan." />
+                    <button type="submit" class="btn btn-sc">Catat</button>
+                </div>
             </form>
 
-            <hr />
-
-            <!-- Riwayat Catatan -->
-            <h6 class="fw-bold mb-3">Riwayat Tindakan</h6>
-
-            @if (Model.DaftarCatatanTindakLanjut.Any())
-            {
-                @foreach (var c in Model.DaftarCatatanTindakLanjut
-                    .OrderByDescending(x => x.TanggalTindakan))
-                {
-                    <div class="mb-3 p-3 rounded"
-                         style="background:#FFF8F0; border:1px solid #FFD6A5;">
-
-                        <div class="d-flex justify-content-between flex-wrap">
-                            <strong style="color:#5C3D2E;">
-                                @(c.Admin?.Nama ?? "Admin")
-                            </strong>
-
-                            <small class="text-muted">
-                                @c.TanggalTindakan.ToString("dd MMM yyyy, HH:mm")
-                            </small>
-                        </div>
-
-                        <p class="mb-1 mt-2">
-                            <strong>Tindakan:</strong><br />
-                            @c.Tindakan
-                        </p>
-
-                        <p class="mb-0">
-                            <strong>Hasil:</strong><br />
-                            @c.Hasil
-                        </p>
-                    </div>
-                }
-            }
-            else
-            {
-                <p class="text-muted mb-0">
-                    Belum ada catatan tindak lanjut.
-                </p>
-            }
+            <div class="sc-section-title">Catatan Tindak Lanjut (Internal)</div>
+            <form asp-controller="Kemahasiswaan" asp-action="SimpanCatatanTindakLanjut" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idPengaduan" value="@Model.IdPengaduan" />
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="font-size:.88rem;">Tindakan yang Dilakukan</label>
+                    <textarea name="tindakan" class="form-control" rows="2" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="font-size:.88rem;">Hasil Tindak Lanjut</label>
+                    <textarea name="hasil" class="form-control" rows="2" required></textarea>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-sc">Simpan Catatan</button>
+                    <a asp-controller="Kemahasiswaan" asp-action="TambahPendampingan" asp-route-idPengaduan="@Model.IdPengaduan" class="btn btn-sc-outline">Tambah Catatan Pendampingan</a>
+                    <a asp-controller="Kemahasiswaan" asp-action="TambahRujukan" asp-route-idPengaduan="@Model.IdPengaduan" class="btn btn-sc-outline">Tambah Rujukan</a>
+                </div>
+            </form>
         </div>
     }
 
-    
-    <!-- Riwayat Rujukan (admin only) -->
-    @if (isAdmin)
+    <!-- Catatan internal (hanya petugas) -->
+    @if (isStaff && (Model.DaftarCatatanTindakLanjut.Any() || Model.DaftarCatatanPendampingan.Any() || Model.DaftarRujukan.Any()))
     {
         <div class="sc-card">
-            <div class="sc-section-title">Riwayat Rujukan</div>
-            <p class="text-muted" style="font-size:.88rem;">
-                Riwayat rujukan pengaduan ke instansi atau layanan terkait.
-            </p>
+            <div class="sc-section-title">Catatan Internal Petugas</div>
+            <p class="text-muted" style="font-size:.85rem;">Tidak ditampilkan kepada pelapor.</p>
 
-            @if (Model.DaftarRujukan.Any())
+            @foreach (var c in Model.DaftarCatatanTindakLanjut.OrderByDescending(x => x.TanggalTindakan))
             {
-                @foreach (var r in Model.DaftarRujukan
-                    .OrderByDescending(x => x.TanggalRujukan))
-                {
-                    <div class="mb-3 p-3 rounded"
-                         style="background:#FFF8F0; border:1px solid #FFD6A5;">
-
-                        <div class="d-flex justify-content-between flex-wrap">
-                            <strong style="color:#5C3D2E;">
-                                @(r.Admin?.Nama ?? "Admin")
-                            </strong>
-                            <small class="text-muted">
-                                @r.TanggalRujukan.ToString("dd MMM yyyy")
-                            </small>
-                        </div>
-
-                        <p class="mb-1 mt-2">
-                            <strong>Instansi Tujuan:</strong><br />
-                            @r.NamaInstansi
-                        </p>
-
-                        <p class="mb-1">
-                            <strong>Jenis Layanan:</strong><br />
-                            @(string.IsNullOrWhiteSpace(r.JenisLayanan) ? "-" : r.JenisLayanan)
-                        </p>
-
-                        <p class="mb-1">
-                            <strong>Alasan Rujukan:</strong><br />
-                            @r.Alasan
-                        </p>
-
-                        <p class="mb-0">
-                            <strong>Keterangan:</strong><br />
-                            @(string.IsNullOrWhiteSpace(r.Keterangan) ? "-" : r.Keterangan)
-                        </p>
+                <div class="mb-3 p-3 rounded" style="background:#FFF8F0; border:1px solid #FFD6A5;">
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <strong style="color:#5C3D2E;">Tindak Lanjut · @(c.Admin?.Nama ?? "Petugas")</strong>
+                        <small class="text-muted">@c.TanggalTindakan.ToString("dd MMM yyyy, HH:mm")</small>
                     </div>
-                }
+                    <p class="mb-1 mt-2"><strong>Tindakan:</strong><br />@c.Tindakan</p>
+                    <p class="mb-0"><strong>Hasil:</strong><br />@c.Hasil</p>
+                </div>
             }
-            else
+
+            @foreach (var c in Model.DaftarCatatanPendampingan.OrderByDescending(x => x.TanggalPendampingan))
             {
-                <p class="text-muted mb-0">
-                    Belum ada riwayat rujukan untuk pengaduan ini.
-                </p>
+                <div class="mb-3 p-3 rounded" style="background:#FFF8F0; border:1px solid #FFD6A5;">
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <strong style="color:#5C3D2E;">Pendampingan · @(c.Admin?.Nama ?? "Petugas")</strong>
+                        <small class="text-muted">@c.TanggalPendampingan.ToString("dd MMM yyyy")</small>
+                    </div>
+                    <p class="mb-1 mt-2"><strong>Jenis:</strong> @c.JenisPendampingan</p>
+                    <p class="mb-1"><strong>Deskripsi:</strong><br />@c.Deskripsi</p>
+                    <p class="mb-0"><strong>Hasil:</strong><br />@c.Hasil</p>
+                </div>
+            }
+
+            @foreach (var r in Model.DaftarRujukan.OrderByDescending(x => x.TanggalRujukan))
+            {
+                <div class="mb-3 p-3 rounded" style="background:#FFF8F0; border:1px solid #FFD6A5;">
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <strong style="color:#5C3D2E;">Rujukan · @(r.Admin?.Nama ?? "Petugas")</strong>
+                        <small class="text-muted">@r.TanggalRujukan.ToString("dd MMM yyyy")</small>
+                    </div>
+                    <p class="mb-1 mt-2"><strong>Instansi:</strong> @r.NamaInstansi (@(string.IsNullOrWhiteSpace(r.JenisLayanan) ? "-" : r.JenisLayanan))</p>
+                    <p class="mb-1"><strong>Alasan:</strong> @r.Alasan</p>
+                    <p class="mb-0"><strong>Keterangan:</strong> @(string.IsNullOrWhiteSpace(r.Keterangan) ? "-" : r.Keterangan)</p>
+                </div>
             }
         </div>
     }
 
-    
-    <!-- Catatan Pendampingan (admin only) -->
-    @if (isAdmin)
-    {
-        <div class="sc-card">
-            <div class="sc-section-title">Riwayat Pendampingan</div>
-
-            <p class="text-muted" style="font-size:.88rem;">
-                Catatan proses dan hasil pendampingan untuk pengaduan ini.
-            </p>
-
-            @if (Model.DaftarCatatanPendampingan.Any())
-            {
-                @foreach (var c in Model.DaftarCatatanPendampingan
-                    .OrderByDescending(x => x.TanggalPendampingan))
-                {
-                    <div class="mb-3 p-3 rounded"
-                         style="background:#FFF8F0; border:1px solid #FFD6A5;">
-
-                        <div class="d-flex justify-content-between flex-wrap">
-                            <strong style="color:#5C3D2E;">
-                                @(c.Admin?.Nama ?? "Admin")
-                            </strong>
-
-                            <small class="text-muted">
-                                @c.TanggalPendampingan.ToString("dd MMM yyyy")
-                            </small>
-                        </div>
-
-                        <p class="mb-1 mt-2">
-                            <strong>Jenis Pendampingan:</strong><br />
-                            @c.JenisPendampingan
-                        </p>
-
-                        <p class="mb-1">
-                            <strong>Deskripsi:</strong><br />
-                            @c.Deskripsi
-                        </p>
-
-                        <p class="mb-0">
-                            <strong>Hasil:</strong><br />
-                            @c.Hasil
-                        </p>
-                    </div>
-                }
-            }
-            else
-            {
-                <p class="text-muted mb-0">
-                    Belum ada catatan pendampingan.
-                </p>
-            }
-
-            <a asp-controller="Admin"
-               asp-action="TambahPendampingan"
-               asp-route-idPengaduan="@Model.IdPengaduan"
-               class="btn btn-sc-outline mt-2">
-                Tambah Catatan Pendampingan
-            </a>
-        </div>
-    }
-
-
-
-    <!-- Tanggapan -->
+    <!-- Tanggapan / Ruang Pendampingan -->
     <div class="sc-card">
         <div class="sc-section-title d-flex justify-content-between">
-            <span>Tanggapan</span>
+            <span>@(Model.Status == StatusLaporan.Diproses || Model.Status == StatusLaporan.Selesai ? "Ruang Pendampingan & Tanggapan" : "Tanggapan")</span>
             <span class="text-muted" style="font-weight:400; font-size:.85rem;">@Model.DaftarTanggapan.Count pesan</span>
         </div>
 
@@ -357,70 +406,63 @@
         {
             @foreach (var t in Model.DaftarTanggapan.OrderBy(x => x.TanggalTanggapan))
             {
-                bool dariAdmin = t.Pengirim == "admin";
+                string pengirim = t.Pengirim?.ToLowerInvariant() ?? "";
+                string label = pengirim switch
+                {
+                    "verifikator" => "🔎 Verifikator" + (t.User != null ? " · " + t.User.Nama : ""),
+                    "kemahasiswaan" => "🤝 Kemahasiswaan" + (t.User != null ? " · " + t.User.Nama : ""),
+                    "admin" => "👤 Admin",
+                    _ => "🎓 " + (t.User?.Nama ?? "Mahasiswa")
+                };
+                bool dariPetugas = pengirim != "mahasiswa";
                 <div class="mb-3 p-3 rounded"
-                     style="background: @(dariAdmin ? "#FFF3CD" : "#F0F4FF"); border: 1px solid @(dariAdmin ? "#FFE69C" : "#D0D8FF");">
+                     style="background: @(dariPetugas ? "#FFF3CD" : "#F0F4FF"); border: 1px solid @(dariPetugas ? "#FFE69C" : "#D0D8FF");">
                     <div class="d-flex justify-content-between flex-wrap">
-                        <strong style="color: @(dariAdmin ? "#856404" : "#004085");">
-                            @(dariAdmin ? "👤 Admin" : "🎓 " + (t.User?.Nama ?? "Mahasiswa"))
-                        </strong>
-                        <small class="text-muted">@t.TanggalTanggapan.ToString("dd MMM yyyy HH:mm")</small>
+                        <strong style="color: @(dariPetugas ? "#856404" : "#004085");">@label</strong>
+                        <small class="text-muted">@t.Konteks · @t.TanggalTanggapan.ToString("dd MMM yyyy HH:mm")</small>
                     </div>
-                    <p class="mb-0 mt-1">@t.IsiTanggapan</p>
+                    <p class="mb-0 mt-1 sc-deskripsi">@t.IsiTanggapan</p>
                 </div>
             }
         }
 
-        <div class="mt-3">
-            <a asp-action="Tanggapan" asp-route-id="@Model.IdPengaduan" class="btn btn-sc-outline btn-sm">
-                ✏️ Balas / Tanggapi
-            </a>
-        </div>
+        @if (bisaMembalas)
+        {
+            <div class="mt-3">
+                <a asp-action="Tanggapan" asp-route-id="@Model.IdPengaduan" class="btn btn-sc-outline btn-sm">
+                    ✏️ @(isMahasiswa && Model.Status == StatusLaporan.ButuhInformasi ? "Lengkapi Informasi" : "Balas / Tanggapi")
+                </a>
+            </div>
+        }
     </div>
 
-    <!-- Ubah Status (admin only) -->
-    @if (isAdmin)
+    <!-- Penutupan kasus (Aktor 3) -->
+    @if (isKemahasiswaan && Model.Status == StatusLaporan.Diproses)
     {
-        <div class="sc-card">
-            <div class="sc-section-title">Ubah Status Pengaduan</div>
-            <form asp-action="UbahStatus" method="post">
+        <div class="sc-card" style="border-color:#397344;">
+            <div class="sc-section-title">Selesaikan &amp; Tutup Kasus</div>
+            <form asp-controller="Kemahasiswaan" asp-action="SelesaikanKasus" method="post"
+                  onsubmit="return confirm('Tutup kasus ini? Status akan menjadi Selesai dan pelapor diberi tahu.');">
                 @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.IdPengaduan" />
-                <div class="row g-3">
-                    <div class="col-md-5">
-                        <label class="form-label fw-semibold" style="font-size:.88rem;">Status Baru</label>
-                        <select name="statusBaru" class="form-select">
-                            @foreach (var s in Enum.GetValues<StatusLaporan>())
-                            {
-                                if (Model.Status == s)
-                                {
-                                    <option value="@s" selected>@s.Label()</option>
-                                }
-                                else
-                                {
-                                    <option value="@s">@s.Label()</option>
-                                }
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-7">
-                        <label class="form-label fw-semibold" style="font-size:.88rem;">Keterangan (opsional)</label>
-                        <input type="text" name="keterangan" class="form-control"
-                               placeholder="Alasan perubahan status..." maxlength="300" />
-                    </div>
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-sc">Simpan Perubahan Status</button>
-                    </div>
-                </div>
+                <input type="hidden" name="IdPengaduan" value="@Model.IdPengaduan" />
+                <label class="form-label fw-semibold" style="font-size:.88rem;">Ringkasan Hasil Penanganan</label>
+                <textarea name="RingkasanPenyelesaian" class="form-control mb-3" rows="3" required minlength="10"
+                          placeholder="Tuliskan kesimpulan tindakan / pendampingan yang telah dilakukan..."></textarea>
+                <button type="submit" class="btn btn-sc">Tandai Selesai</button>
             </form>
         </div>
     }
 
-    <div class="mt-3 d-flex gap-2">
-        @if (isAdmin)
+    <div class="mt-3 d-flex gap-2 flex-wrap">
+        @if (isVerifikator)
         {
-            <a asp-controller="Admin" asp-action="Pengaduan" class="btn btn-sc-outline">&larr; Kembali ke Daftar Pengaduan</a>
-            <a asp-controller="Admin" asp-action="Index" class="btn btn-sc-outline">Dashboard Admin</a>
+            <a asp-controller="Verifikator" asp-action="AntreanVerifikasi" class="btn btn-sc-outline">&larr; Antrean Verifikasi</a>
+            <a asp-controller="Verifikator" asp-action="Pengaduan" class="btn btn-sc-outline">Semua Pengaduan</a>
+        }
+        else if (isKemahasiswaan)
+        {
+            <a asp-controller="Kemahasiswaan" asp-action="Index" class="btn btn-sc-outline">&larr; Kotak Masuk Kasus</a>
+            <a asp-controller="Kemahasiswaan" asp-action="Pendampingan" class="btn btn-sc-outline">Ruang Pendampingan</a>
         }
         else
         {
@@ -428,3 +470,35 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (tampilModalBerhasil)
+            {
+                <text>
+                var modalElement = document.getElementById('pengaduanBerhasilModal');
+                if (modalElement && window.bootstrap) {
+                    bootstrap.Modal.getOrCreateInstance(modalElement).show();
+                }
+                </text>
+            }
+
+            var pilih = document.getElementById('keputusanVerifikasi');
+            if (pilih) {
+                var blokBatas = document.getElementById('blokBatas');
+                var blokAlasan = document.getElementById('blokAlasan');
+                var labelCatatan = document.getElementById('labelCatatan');
+                var ubah = function () {
+                    blokBatas.style.display = pilih.value === 'ButuhInformasi' ? '' : 'none';
+                    blokAlasan.style.display = pilih.value === 'Ditolak' ? '' : 'none';
+                    labelCatatan.textContent = pilih.value === 'ButuhInformasi'
+                        ? 'Informasi yang Dibutuhkan (wajib)'
+                        : 'Catatan / Disposisi (opsional)';
+                };
+                pilih.addEventListener('change', ubah);
+                ubah();
+            }
+        });
+    </script>
+}

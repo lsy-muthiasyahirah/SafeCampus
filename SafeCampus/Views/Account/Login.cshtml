@@ -52,9 +52,9 @@
                         <div class="mb-3">
                             <label asp-for="Username" class="form-label fw-semibold"></label>
                             <input asp-for="Username" class="form-control"
-                                   placeholder="Masukkan NPM (mahasiswa) atau 'admin'" />
+                                   placeholder="Masukkan NPM (mahasiswa) atau username petugas" />
                             <span asp-validation-for="Username" class="text-danger" style="font-size:.85rem"></span>
-                            <div class="form-text">Mahasiswa: gunakan NPM. Admin: gunakan username admin.</div>
+                            <div class="form-text">Mahasiswa: gunakan NPM. Petugas: gunakan username <em>verifikator</em> atau <em>kemahasiswaan</em>.</div>
                         </div>
 
                         <div class="mb-4">

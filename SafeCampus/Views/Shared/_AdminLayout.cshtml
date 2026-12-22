@@ -3,7 +3,9 @@
     var activeController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Admin";
     var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
     var pageSubtitle = ViewData["Subtitle"]?.ToString() ?? "Selamat datang di panel administrasi SafeCampus.";
-    var adminName = User.Identity?.Name ?? "Administrator";
+    bool isVerifikator = User.IsInRole("verifikator");
+    string labelPeran = isVerifikator ? "Verifikator" : "Kemahasiswaan";
+    var adminName = User.Identity?.Name ?? labelPeran;
     var avatarInitial = string.IsNullOrWhiteSpace(adminName) ? "A" : adminName.Trim()[0].ToString().ToUpperInvariant();
 }
 <!DOCTYPE html>
@@ -67,7 +69,7 @@
                 </div>
                 <div>
                     <h4>SafeCampus</h4>
-                    <small>ADMIN PANEL</small>
+                    <small>@(isVerifikator ? "PANEL VERIFIKATOR" : "PANEL KEMAHASISWAAN")</small>
                 </div>
             </div>
 
@@ -75,30 +77,45 @@
 
                 <p class="menu-label">MENU UTAMA</p>
 
-                <a asp-controller="Admin" asp-action="Index"
-                   class="menu-link @(activeController == "Admin" && activeAction == "Index" ? "active" : "")">
-                    <span>▦</span> Dashboard
-                </a>
+                @if (isVerifikator)
+                {
+                    <a asp-controller="Verifikator" asp-action="Index"
+                       class="menu-link @(activeController == "Verifikator" && activeAction == "Index" ? "active" : "")">
+                        <span>▦</span> Dashboard
+                    </a>
 
-                <a asp-controller="Admin" asp-action="Pengaduan"
-                   class="menu-link @(activeController == "Admin" && activeAction == "Pengaduan" ? "active" : "")">
-                    <span>▤</span> Daftar Pengaduan
-                </a>
+                    <a asp-controller="Verifikator" asp-action="AntreanVerifikasi"
+                       class="menu-link @(activeController == "Verifikator" && (activeAction == "AntreanVerifikasi" || activeAction == "TindakLanjut") ? "active" : "")">
+                        <span>◷</span> Antrean Verifikasi
+                    </a>
 
-                <a asp-controller="Admin" asp-action="Kategori"
-                   class="menu-link @(activeController == "Admin" && activeAction == "Kategori" ? "active" : "")">
-                    <span>▧</span> Kategori Pengaduan
-                </a>
+                    <a asp-controller="Verifikator" asp-action="Pengaduan"
+                       class="menu-link @(activeController == "Verifikator" && activeAction == "Pengaduan" ? "active" : "")">
+                        <span>▤</span> Daftar Pengaduan
+                    </a>
 
-                <a asp-controller="Admin" asp-action="TindakLanjut"
-                   class="menu-link @(activeController == "Admin" && activeAction == "TindakLanjut" ? "active" : "")">
-                    <span>◷</span> Tindak Lanjut
-                </a>
+                    <a asp-controller="Verifikator" asp-action="Kategori"
+                       class="menu-link @(activeController == "Verifikator" && activeAction == "Kategori" ? "active" : "")">
+                        <span>▧</span> Kategori Pengaduan
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Kemahasiswaan" asp-action="Index"
+                       class="menu-link @(activeController == "Kemahasiswaan" && activeAction == "Index" ? "active" : "")">
+                        <span>▦</span> Kotak Masuk Kasus
+                    </a>
 
-                <a asp-controller="Admin" asp-action="Pendampingan"
-                   class="menu-link @(activeController == "Admin" && activeAction == "Pendampingan" ? "active" : "")">
-                    <span>♡</span> Pendampingan
-                </a>
+                    <a asp-controller="Kemahasiswaan" asp-action="Pendampingan"
+                       class="menu-link @(activeController == "Kemahasiswaan" && activeAction == "Pendampingan" ? "active" : "")">
+                        <span>♡</span> Ruang Pendampingan
+                    </a>
+
+                    <a asp-controller="Kemahasiswaan" asp-action="Rujukan"
+                       class="menu-link @(activeController == "Kemahasiswaan" && activeAction == "Rujukan" ? "active" : "")">
+                        <span>↗</span> Data Rujukan
+                    </a>
+                }
 
             </div>
 
@@ -126,7 +143,7 @@
                     <div class="profile-avatar">@avatarInitial</div>
                     <div>
                         <strong>@adminName</strong>
-                        <small>Admin SafeCampus</small>
+                        <small>@labelPeran SafeCampus</small>
                     </div>
                 </div>
             </header>
@@ -148,14 +165,14 @@
                     <div class="logout-modal-heading">
                         <div class="logout-modal-icon" aria-hidden="true">↪</div>
                         <div>
-                            <span class="logout-modal-eyebrow">SAFECAMPUS ADMIN</span>
+                            <span class="logout-modal-eyebrow">SAFECAMPUS @labelPeran.ToUpperInvariant()</span>
                             <h5 class="modal-title" id="judulKonfirmasiKeluar">Yakin mau keluar?</h5>
                         </div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body logout-modal-body">
-                    Sesi admin kamu akan diakhiri. Kamu bisa masuk lagi kapan saja.
+                    Sesi @labelPeran kamu akan diakhiri. Kamu bisa masuk lagi kapan saja.
                 </div>
                 <div class="modal-footer logout-modal-footer">
                     <button type="button" class="btn btn-cancel-logout" data-bs-dismiss="modal">Tetap di sini</button>

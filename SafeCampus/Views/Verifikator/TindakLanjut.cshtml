@@ -2,44 +2,44 @@
 @using SafeCampus.Models
 @{
     Layout = "_AdminLayout";
-    ViewData["Title"] = "Tindak Lanjut";
-    ViewData["Subtitle"] = "Laporan aktif yang memerlukan validasi atau penanganan lebih lanjut.";
+    ViewData["Title"] = "Antrean Verifikasi";
+    ViewData["Subtitle"] = "Laporan yang menunggu pemeriksaan bukti atau melengkapi informasi dari pelapor.";
 }
 
 <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
     <div class="stat-card">
         <div class="stat-icon peach">◷</div>
-        <p>Menunggu Validasi</p>
+        <p>Menunggu Verifikasi</p>
         <h2>@Model.JumlahMenunggu</h2>
-        <small>Perlu pemeriksaan awal</small>
+        <small>Perlu pemeriksaan bukti</small>
     </div>
 
     <div class="stat-card">
         <div class="stat-icon terracotta">↻</div>
-        <p>Aktif Ditangani</p>
-        <h2>@Model.JumlahDiproses</h2>
-        <small>Valid / Butuh Info / Diproses</small>
+        <p>Butuh Informasi</p>
+        <h2>@Model.JumlahButuhInfo</h2>
+        <small>Menunggu balasan pelapor</small>
     </div>
 
     <div class="stat-card">
         <div class="stat-icon brown">✓</div>
-        <p>Sudah Selesai</p>
-        <h2>@Model.JumlahSelesai</h2>
-        <small>Laporan tuntas</small>
+        <p>Sudah Valid</p>
+        <h2>@Model.JumlahValid</h2>
+        <small>Diteruskan ke Kemahasiswaan</small>
     </div>
 </div>
 
 <div class="report-section">
     <div class="section-heading flex-wrap gap-2">
         <div>
-            <h5>Antrean Tindak Lanjut (@Model.TotalData)</h5>
-            <p>Pilih Detail untuk mengubah status dan mencatat riwayat penanganan.</p>
+            <h5>Antrean Verifikasi (@Model.TotalData)</h5>
+            <p>Buka laporan, periksa bukti, lalu tetapkan keputusan verifikasi.</p>
         </div>
 
-        <form method="get" asp-action="TindakLanjut" class="d-flex align-items-center gap-2">
+        <form method="get" asp-controller="Verifikator" asp-action="AntreanVerifikasi" class="d-flex align-items-center gap-2">
             <select name="status" class="form-select form-select-sm" style="min-width: 210px;" onchange="this.form.submit()">
-                <option value="">Semua Status Aktif</option>
-                @foreach (var s in new[] { StatusLaporan.MenungguValidasi, StatusLaporan.Valid, StatusLaporan.ButuhInformasi, StatusLaporan.Diproses })
+                <option value="">Semua Status Antrean</option>
+                @foreach (var s in new[] { StatusLaporan.MenungguValidasi, StatusLaporan.ButuhInformasi })
                 {
                     if (Model.FilterStatus == s)
                     {
@@ -57,7 +57,7 @@
     @if (!Model.Items.Any())
     {
         <div class="text-center py-5 text-muted">
-            Semua laporan aktif sudah selesai ditindaklanjuti!
+            Tidak ada laporan yang menunggu verifikasi.
         </div>
     }
     else
@@ -92,7 +92,7 @@
                             <td>
                                 <a asp-controller="Pengaduan" asp-action="Detail" asp-route-id="@item.IdPengaduan"
                                    class="btn-detail">
-                                    Proses
+                                    Verifikasi
                                 </a>
                             </td>
                         </tr>

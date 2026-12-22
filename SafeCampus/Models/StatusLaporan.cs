@@ -1,6 +1,14 @@
 namespace SafeCampus.Models;
 
-// Daftar status HARUS sama dengan yang ada di flowchart. Jika berubah, kabari tim.
+// Konstanta role agar konsisten di seluruh Controller, View, dan Session
+public static class RolePengguna
+{
+    public const string Mahasiswa = "mahasiswa";     // Aktor 1: Mahasiswa (Pelapor)
+    public const string Verifikator = "verifikator";   // Aktor 2: Verifikator
+    public const string Kemahasiswaan = "kemahasiswaan"; // Aktor 3: Kemahasiswaan (Tindak Lanjut & Pendampingan)
+}
+
+// Daftar status HARUS sama dengan yang ada di flowchart. Urutan jangan diubah (disimpan sebagai int di DB).
 public enum StatusLaporan
 {
     MenungguValidasi,
@@ -9,6 +17,14 @@ public enum StatusLaporan
     Diproses,
     Selesai,
     Ditolak
+}
+
+// Pilihan jenis layanan saat Aktor 3 mengklaim kasus (Valid -> Diproses)
+public enum JenisPenanganan
+{
+    Pendampingan,
+    TindakLanjut,
+    Keduanya
 }
 
 public static class StatusLaporanExtensions
@@ -24,11 +40,19 @@ public static class StatusLaporanExtensions
         _                              => s.ToString()
     };
 
+    public static string Label(this JenisPenanganan j) => j switch
+    {
+        JenisPenanganan.Pendampingan => "Pendampingan (Psikologis / Akademik / Keamanan)",
+        JenisPenanganan.TindakLanjut => "Tindak Lanjut / Investigasi",
+        JenisPenanganan.Keduanya     => "Pendampingan & Tindak Lanjut",
+        _                            => j.ToString()
+    };
+
     // Dipakai di view untuk memilih warna badge (lihat safecampus.css)
     public static string CssClass(this StatusLaporan s)
         => "sc-badge sc-badge-" + s.ToString().ToLower();
 
-    // Dipakai di view Admin (lihat admin.css)
+    // Dipakai di view Admin / Petugas (lihat admin.css)
     public static string AdminCssClass(this StatusLaporan s) => s switch
     {
         StatusLaporan.MenungguValidasi => "status waiting",
